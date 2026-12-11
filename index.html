@@ -1,7 +1,15 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>โรงเตี๊ยมและโรงตีเหล็ก</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<meta name="theme-color" content="#1a1220">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="อีกาแดง">
 <meta name="claude:search" content="เกมบริหารโรงเตี๊ยมหลายชั้นธีมโกธิกสำหรับทหารรับจ้าง มีโถงอาหาร โรงตีเหล็ก ห้องพัก เรือนกระจกบนดาดฟ้า และลิฟต์เชื่อมชั้น เล่นด้วยการแตะ จ้างพนักงานหลายทักษะ สร้างและอัปเกรดชั้น ตีเหล็กด้วยมินิเกม รับมือเหตุการณ์ยามดึก สรุปผลทุกเช้า คล้ายเกม Diner Dash ผสมเกมสร้างตึก">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Cinzel:wght@700&family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -19,7 +27,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
-#hud{background:linear-gradient(#2a1d31,#1a1220);border-bottom:2px solid var(--br);padding:6px 8px;display:grid;gap:5px;box-shadow:0 4px 12px #0009;position:relative;z-index:3}
+#hud{background:linear-gradient(#2a1d31,#1a1220);border-bottom:2px solid var(--br);padding:calc(6px + env(safe-area-inset-top)) 8px 6px;display:grid;gap:5px;box-shadow:0 4px 12px #0009;position:relative;z-index:3}
 .r1{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .nm{display:flex;flex-direction:column;line-height:1.2}.nm b{font-family:Chonburi,serif;font-weight:400;color:var(--gold);font-size:15px;text-shadow:0 2px 0 #000;white-space:nowrap}.nm span{font-size:11px;color:var(--mut)}
 .nt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:11.5px;color:var(--mut);white-space:nowrap}

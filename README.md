@@ -15,6 +15,14 @@ python3 -m http.server 8000
 ฟอนต์โหลดจาก Google Fonts ถ้าไม่มีเน็ตเกมยังเล่นได้ แต่จะใช้ฟอนต์สำรองของเครื่อง
 เซฟเก็บใน localStorage ของเบราว์เซอร์ (คีย์ `tavernforge.v3`)
 
+## ติดตั้งเป็นแอปบนมือถือ
+
+เปิดเกมผ่านลิงก์เว็บ (GitHub Pages หรือ `http.server`) แล้ว
+- iPhone: Safari → ปุ่มแชร์ → เพิ่มไปยังหน้าจอโฮม
+- Android: Chrome → เมนู ⋮ → ติดตั้งแอป / เพิ่มลงในหน้าจอหลัก
+
+ไอคอนอยู่ในโฟลเดอร์ `icons/` ตั้งค่าแอปอยู่ใน `manifest.webmanifest`
+
 ## เอาขึ้น GitHub Pages
 
 1. push repo นี้ขึ้น GitHub
