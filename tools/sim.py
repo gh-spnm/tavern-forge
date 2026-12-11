@@ -40,6 +40,8 @@ async def main():
         await ev("document.querySelector('#modal').hidden=true")
         await pg.click("nav [data-m=staff]")
         await run(200)
+        await pg.click("#mb [data-a=stab][data-k=cands]")
+        await run(200)
         for _ in STAFF:
             await pg.click("#mb button[data-a=hire]:not([disabled])")
             await run(100)

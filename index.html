@@ -42,7 +42,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <header id="hud">
  <div class="r1"><div class="nm"><b>โรงเตี๊ยมอีกาแดง</b><span>สาขาเมืองหลวง</span></div>
   <div style="display:flex;align-items:center;gap:6px"><div class="nt"><span id="hN">บทสอน</span><span class="bar"><i id="hNB"></i></span></div>
-  <button class="ib" id="bShop" aria-label="ร้านวัตถุดิบ"><svg viewBox="0 0 24 24"><path d="M4 9 H20 L18 21 H6 Z"/><path d="M8 9 a4 4 0 0 1 8 0"/></svg></button>
+  <button class="ib" id="bShop" aria-label="คลังวัตถุดิบ"><svg viewBox="0 0 24 24"><path d="M4 9 H20 L18 21 H6 Z"/><path d="M8 9 a4 4 0 0 1 8 0"/></svg></button>
   <button class="ib" id="bBook" aria-label="สมุดร้าน"><svg viewBox="0 0 24 24"><path d="M7 3 H19 V18 a3 3 0 0 1 -3 3 H6 a3 3 0 0 1 0 -6 H7 Z"/><path d="M10 8 h6 M10 12 h6"/></svg></button>
   <button class="ib" id="bMus" aria-label="เปิดหรือปิดเพลง"></button></div></div>
  <div class="chips">
@@ -151,6 +151,10 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .lock{margin-left:auto;font-size:11.5px;font-weight:700;background:#1d14241a;border-radius:7px;padding:1px 7px}
 .rb{display:flex;justify-content:flex-end;margin-top:4px}
 .rb button,.crow button.hire{border:0;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:700;min-width:84px;min-height:44px;padding:0 10px}
+.mbar{position:relative;height:10px;border-radius:5px;background:#1d14241f;margin:6px 0 4px}.mbar i{display:block;height:100%;border-radius:5px}.mbar em{position:absolute;top:-3px;width:3px;height:16px;margin-left:-1px;background:#8f2233;border-radius:2px}
+.card.mat small{display:block;color:#5e4656;font-size:12.5px;margin-top:2px}.card.mat .warn{color:#9a6a00}.card.mat .bad{color:#a3283c}.card.mat .okk{color:#2f7a2f}
+.mrow{margin-top:8px;gap:6px}.kp{display:flex;align-items:center;gap:6px;margin-right:auto;font-size:13px}.kp button{min-width:36px;min-height:36px;font-size:18px}.kp b{min-width:22px;text-align:center}
+.sheet button.gold{border:0;border-radius:10px;background:var(--gold);color:var(--ink);font-weight:700;min-height:40px;padding:0 10px}.sheet button.gold:disabled,.sheet button.ghost:disabled{opacity:.45}
 .rb button:disabled,.crow button.hire:disabled{background:#1d14241f;color:#1d142470}
 .sheet button.ghost{border:0;border-radius:10px;background:#1d14241a;color:var(--ink);font-weight:700;min-height:40px;padding:0 12px}
 .card{border:1px solid #1d142426;border-radius:12px;padding:10px;margin:8px 0;background:#fff8}
@@ -179,7 +183,7 @@ const FOOD={
  wine:{n:'ไวน์แดงโลหิต (แวมไพร์)',ic:'wine',t:3,p:30,lv:99,st:'bar',need:{}}};
 const FORGE={
  sharpen:{n:'ลับดาบ',ic:'sword',t:4,p:22,lv:1,st:'anvil',need:{}},
- smelt:{n:'หลอมแร่ (ได้แท่งเหล็กโบนัส)',ic:'ore',t:5,p:14,lv:2,st:'smelter',need:{}},
+ smelt:{n:'หลอมแร่ (มีโอกาสได้แท่งเหล็กโบนัส)',ic:'ore',t:5,p:14,lv:2,st:'smelter',need:{}},
  repair:{n:'ซ่อมเกราะ',ic:'shield',t:6,p:34,lv:3,st:'anvil',need:{ingot:1}},
  upgrade:{n:'อัปเกรดอาวุธ',ic:'blade',t:8,p:60,lv:4,st:'anvil',need:{ingot:1}},
  armor:{n:'ตีเกราะชุดใหม่',ic:'armor',t:10,p:95,lv:6,st:'anvil',need:{ingot:2}}};
@@ -204,20 +208,35 @@ const ROOMS={
  inn:{n:'ห้องพักนักรบ',s:'ห้องพัก',c:'#a98cff',act:'ลูกค้าที่กินอิ่มขอค้างคืน พาเข้าห้อง เก็บค่าห้องตอนเช้า ปูเตียงใหม่',d:'Lv1 2 เตียง · Lv2 3 เตียง · Lv3 4 เตียง',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าห้อง +20%'],cost:300,lv:2,up:[0,220,440]},
  alch:{n:'ห้องปรุงยา',s:'ปรุงยา',c:'#5fbf7a',act:'ปรุงยาจากสมุนไพรเก็บไว้บนชั้นวางล่วงหน้า ลูกค้ามาซื้อไปได้ทันที',d:'ชั้นวางยา 6 / 8 / 10 ขวด ราคาสูงขึ้นทุกเลเวล',adj:['R','อยู่ชั้นบนสุดใต้เรือนกระจก ปรุงได้ +1 ขวด'],cost:380,lv:3,up:[0,240,480]},
  train:{n:'ลานฝึกนักรบ',s:'ลานฝึก',c:'#c9a24a',act:'นักรบเช่าหุ่นฝึก ฝึกเสร็จจ่ายเงิน หุ่นพังต้องซ่อม และฝึกทักษะพนักงานถูกลง 30%',d:'หุ่นฝึก 2 / 3 / 4 ตัว',adj:['bath','อยู่ติดโรงอาบน้ำ ฝึกเสร็จแล้วชอบไปแช่น้ำต่อ'],cost:450,lv:4,up:[0,280,560]},
- bath:{n:'โรงอาบน้ำร้อน',s:'อาบน้ำ',c:'#6fc3d9',act:'เติมไฟหม้อต้มให้น้ำร้อนตลอด ลูกค้าแช่น้ำแล้วจ่าย อ่างใช้แล้วต้องล้าง',d:'อ่าง 2 / 3 / 4 อ่าง',adj:['train','อยู่ติดลานฝึก ค่าแช่น้ำ +30%'],cost:520,lv:5,up:[0,300,600]},
+ bath:{n:'โรงอาบน้ำร้อน',s:'อาบน้ำ',c:'#6fc3d9',act:'เติมไฟหม้อต้มให้น้ำร้อนตลอด ลูกค้าแช่น้ำแล้วจ่าย อ่างใช้แล้วต้องล้าง',d:'อ่าง 2 / 3 / 4 อ่าง',adj:['train','อยู่ติดลานฝึก ค่าแช่น้ำ +20%'],cost:520,lv:5,up:[0,300,600]},
  stage:{n:'เวทีกวีพิณ',s:'เวที',c:'#e07a8e',act:'ผู้ชมนั่งรอ เริ่มแสดงแล้วทุกคนจ่ายค่าตั๋วพร้อมกัน และลูกค้าทั้งตึกอารมณ์ดีขึ้น',d:'ที่นั่ง 3 / 5 / 7 ที่',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าตั๋ว +30%'],cost:600,lv:6,up:[0,340,680]}};
 const DECOR=[
  {id:'paint',n:'ภาพวาดมังกร',slot:'w',cost:160,cz:2,pr:8,lv:2},{id:'banner',n:'ธงกิลด์อีกาแดง',slot:'w',cost:140,cz:1,pr:7,lv:2},
  {id:'lantern',n:'โคมเหล็กดัด',slot:'w',cost:70,cz:5,pr:1,lv:1},{id:'skull',n:'หัวกะโหลกมังกร',slot:'w',cost:480,cz:3,pr:16,lv:5},
  {id:'plant',n:'กระถางกุหลาบดำ',slot:'f',cost:30,cz:3,pr:0,lv:1},{id:'candle',n:'เชิงเทียนสามกิ่ง',slot:'f',cost:50,cz:4,pr:1,lv:1},
  {id:'armor',n:'ชุดเกราะโชว์',slot:'f',cost:300,cz:0,pr:12,lv:4},{id:'bard',n:'มุมกวีพิณ',slot:'f',cost:380,cz:10,pr:6,lv:5}];
-const SHOP=[{k:'ore',n:'แร่เหล็ก ×2',q:2,cost:12},{k:'herb',n:'สมุนไพร ×3',q:3,cost:15},{k:'ingot',n:'แท่งเหล็ก ×1',q:1,cost:26}];
-const GROW=18,needXp=l=>Math.round(80*Math.pow(l,1.5));
+const SHOP=[{k:'herb',q:3},{k:'ore',q:2},{k:'ingot',q:1}];
+/* ===== ECONOMY: every tunable number for materials and prices lives here ===== */
+const ECON={
+ mat:{herb:{n:'สมุนไพร',buy:5,sell:3,cap:20,keep:10,src:'แปลงดาดฟ้า (แปลงละ 2 กำ ทุก 22 วินาที) · ร้านค้า · เควสต์',use:'สตูว์ (1) · ชา (1) · พาย (2) · ปรุงยา (2) · ชงชาพนักงาน (2)'},
+      ore:{n:'แร่เหล็ก',buy:6,sell:3,cap:12,keep:6,src:'ร้านค้า · รางวัลเควสต์',use:'หลอมที่เตาหลอม: แร่ 2 ก้อนได้แท่งเหล็ก 1 แท่ง'},
+      ingot:{n:'แท่งเหล็ก',buy:26,sell:14,cap:8,keep:4,src:'หลอมแร่ · งานหลอมของลูกค้า (โอกาส 50%) · ร้านค้า · เควสต์',use:'ซ่อมเกราะ (1) · อัปเกรดอาวุธ (1) · ตีเกราะชุดใหม่ (2)'}},
+ whCost:l=>150*l, whMul:l=>1+.5*(l-1), whMax:5,
+ herbYield:2, herbGrow:22, smeltBonus:.5,
+ price:{inn:60,potion:40,train:35,bath:24,bathHot:1.25,show:28}, lvStep:.25,
+ bathAfterTrain:{adj:.5,far:.25}
+};
+const capOf=k=>Math.round(ECON.mat[k].cap*ECON.whMul(S.wh||1));
+const LED0=()=>({herb:{prod:0,use:0,lost:0,buy:0},ore:{prod:0,use:0,lost:0,buy:0},ingot:{prod:0,use:0,lost:0,buy:0}});
+function invAdd(k,n,why='prod'){const v=Math.max(0,Math.min(n,capOf(k)-S.inv[k]));S.inv[k]+=v;if(why&&S.led)S.led[k][why]+=v;return v}
+function invUse(k,n,why='use'){S.inv[k]-=n;if(S.led)S.led[k][why]+=n}
+function invBack(k,n){S.inv[k]+=n;if(S.led)S.led[k].use-=n}
+const GROW=ECON.herbGrow,needXp=l=>Math.round(80*Math.pow(l,1.5));
 
 /* =================== STATE =================== */
 const fresh=()=>({v:3,gold:60,exp:0,level:1,rep:20,inv:{herb:4,ore:2,ingot:1},floors:[{type:'hall',lvl:1,dw:[null,null],df:[null,null]},{type:'forge',lvl:1,dw:[null,null],df:[null,null]}],
  roof:{lvl:1,plots:[{st:'dry',t:0},{st:'dry',t:0},{st:'dry',t:0},{st:'dry',t:0},{st:'dry',t:0},{st:'dry',t:0}]},staff:[],cands:[],regulars:[],quests:[],rid:0,
- night:1,phase:'tutorial',tut:0,owner:'f',sound:true,music:true,manage:false,follow:true,event:null,lastSum:null});
+ wh:1,keep:{herb:6,ore:2,ingot:2},autoSell:true,autoBuy:true,led:null,night:1,phase:'tutorial',tut:0,owner:'f',sound:true,music:true,manage:false,follow:true,event:null,lastSum:null});
 let S,P,agents=[],customers=[],orders=[],jobs=[],dirt=[],floats=[],parts=[],ghosts=[],rats=[],W={tables:[],st:[],beds:[],fq:[],aq:[],dummies:[],tubs:[],seats:[],plots:[],pass:{},shelf:{},pc:{}},LABELS=[];
 let uid=0,why='',paused=false,spawnT=3,saveT=8,hudT=0,hl=[],hlT=0,T=0,CL=100,M=null,MS={},armed='',nightT=0,closeT=0,st=null,combo=0,lastServe=-99,MG=null,shake=0,tutC=null,vampDone=false,ghostN=0,ratsN=0,bgDirty=true;
 let camY=0,camT=0,viewH=600,scale=1,dpr=1,followHold=0;
@@ -225,11 +244,11 @@ const R=new Map();
 const newStats=()=>({income:0,tips:0,served:0,angry:0,forge:0,best:0,rent:0,by:{}});
 const cozy=()=>S.floors.reduce((t,f)=>t+[...f.dw,...f.df].reduce((a,id)=>a+(id?DECOR.find(d=>d.id===id).cz:0),0),0);
 const prest=()=>S.floors.reduce((t,f)=>t+[...f.dw,...f.df].reduce((a,id)=>a+(id?DECOR.find(d=>d.id===id).pr:0),0),0);
-const canMake=n=>Object.entries(n).every(([k,v])=>S.inv[k]>=v),payN=n=>{for(const k in n)S.inv[k]-=n[k]};
+const canMake=n=>Object.entries(n).every(([k,v])=>S.inv[k]>=v),payN=n=>{for(const k in n)invUse(k,n[k])};
 const needTxt=n=>Object.entries(n).map(([k,v])=>INVN[k]+' ×'+v).join(' ');
 const night=()=>S.phase==='night'||S.phase==='closing';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const goalOf=n=>Math.round((90+50*n)*(.6+.2*S.floors.filter(f=>f.type!=='inn').length+.15*S.staff.length));
+const goalOf=n=>Math.round((90+50*n)*(.6+.2*S.floors.filter(f=>f.type!=='inn').length+.15*S.staff.length)*(1+Math.max(0,S.floors.length-2)*.08));
 const rentOf=()=>6+S.level*4+S.floors.length*12+S.floors.reduce((a,f)=>a+(f.lvl-1)*8,0);
 const wageOf=m=>Math.round((8+Object.values(m.sk).reduce((a,b)=>a+b,0)*1.2)*(STR[m.trait].wage||1));
 const floorName=f=>f==='R'?'ดาดฟ้า':(f+1)+'F '+ROOMS[S.floors[f].type].n;
@@ -296,6 +315,7 @@ function load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){
  S=Object.assign(fresh(),d&&d.v===3?d:{});S.inv=Object.assign(fresh().inv,S.inv);
  if(S.phase==='night'||S.phase==='closing'){S.phase='day';S.lastSum=null}
  if(S.phase==='tutorial')S.tut=0;
+ if(!S.led)S.led=LED0();if(S.autoBuy==null)S.autoBuy=true;S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);
  if(!S.cands.length)genCands();
  agents=[];customers=[];orders=[];jobs=[];dirt=[];ghosts=[];rats=[];R.clear();MG=null;W.tables=[];W.beds=[];
  buildWorld();const p=fp(0,.5,.2);P={id:0,role:'owner',x:p.x,y:p.y,floor:0};agents.push(P);S.staff.forEach(addAgent)}
@@ -359,23 +379,23 @@ function tDeliver(a,o){if(o.status!=='ready')return null;const c=o.c,i=orders.fi
 function tTakeJob(a,c){if(c.kind!=='forge'||c.st!=='waitTake')return null;
  return mk(a,['c'+c.id],[to(c.floor,c.x,c.y-30),{w:.6,done(){c.st='waitJob';c.pat=Math.min(1,c.pat+.3);const j={id:++uid,r:c.want,c,f:c.floor,status:'queued',paid:false};jobs.push(j);c.job=j;SFX.pop()}}],()=>alive(c)&&c.st==='waitTake',null,'smith')}
 function tForge(a,j,s){const r=FORGE[j.r];if(j.status!=='queued'||s.f!==j.f||s.k!==r.st)return null;
- if(!j.paid&&!canMake(r.need)){why='วัตถุดิบไม่พอ ต้องใช้ '+needTxt(r.need)+' (หลอมแร่หรือซื้อที่ร้านวัตถุดิบ)';return null}
+ if(!j.paid&&!canMake(r.need)){why='วัตถุดิบไม่พอ ต้องใช้ '+needTxt(r.need)+' (หลอมแร่หรือซื้อที่คลังวัตถุดิบ)';return null}
  if(jobs.filter(x=>x.f===j.f&&x.status==='ready').length>=W.shelf[j.f].length){why='ชั้นวางเต็ม รีบส่งของก่อน';return null}
  return mk(a,['j'+j.id,'s'+s.id],[to(s.f,s.wx,s.wy),{w:r.t,prog:j,mini:a===P&&r.st==='anvil',start(){if(!j.paid){if(!canMake(r.need))return false;payN(r.need);j.paid=true}j.status='work';j.st=s},
-  done(){j.status='ready';j.st=null;if(j.q==null)j.q=a===P?0:(Math.random()<(a.ref.sk.smith-4)*.1?1:0);if(j.r==='smelt'){S.inv.ingot++;flt(s.x,s.y-50,'+1 แท่งเหล็ก','#ffe08a')}SFX.ding()}}],
+  done(){j.status='ready';j.st=null;if(j.q==null)j.q=a===P?0:(Math.random()<(a.ref.sk.smith-4)*.1?1:0);if(j.r==='smelt'&&Math.random()<ECON.smeltBonus&&invAdd('ingot',1))flt(s.x,s.y-50,'+1 แท่งเหล็ก','#ffe08a');SFX.ding()}}],
   ()=>jobs.includes(j),()=>{if(j.status==='work'){j.status='queued';j.st=null}},'smith')}
 function forgeOne(a,j){for(const s of W.st){const t=tForge(a,j,s);if(t)return t}return null}
 function tDeliverJob(a,j){if(j.status!=='ready')return null;const c=j.c,i=jobs.filter(x=>x.f===j.f&&x.status==='ready').indexOf(j),sp=shelfPos(j.f,i);
  return mk(a,['j'+j.id],[to(j.f,sp.x,sp.y-6),{w:.3,done(){j.status='carry';a.carry=FORGE[j.r].ic}},to(c.floor,c.x,c.y-30),
   {w:.4,done(){a.carry=null;jobs.splice(jobs.indexOf(j),1);c.job=null;payForge(c,j.q||0,a===P)}}],
   ()=>jobs.includes(j)&&alive(c),()=>{if(j.status==='carry')j.status='ready'},'smith')}
-function tSmelt(a,s){if(!s||s.k!=='smelter'||S.inv.ore<2)return null;let paid=false;
- return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:4,start(){if(S.inv.ore<2)return false;S.inv.ore-=2;paid=true},done(){paid=false;S.inv.ingot++;flt(s.x,s.y-50,'+1 แท่งเหล็ก','#ffe08a');SFX.ding()}}],null,()=>{if(paid)S.inv.ore+=2},'smith')}
+function tSmelt(a,s){if(!s||s.k!=='smelter'||S.inv.ore<2)return null;if(S.inv.ingot>=capOf('ingot')){why='โกดังแท่งเหล็กเต็ม ขายออกที่คลังวัตถุดิบ';return null}let paid=false;
+ return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:4,start(){if(S.inv.ore<2)return false;invUse('ore',2);paid=true},done(){paid=false;invAdd('ingot',1);flt(s.x,s.y-50,'+1 แท่งเหล็ก','#ffe08a');SFX.ding()}}],null,()=>{if(paid)invBack('ore',2)},'smith')}
 function tBus(a,t,col,cln){const c1=col&&t.coins>0,c2=cln&&t.dirty&&!t.cust;if(!c1&&!c2)return null;const s=[to(t.f,t.x,t.y+16)];
  if(c1)s.push({w:.4,done(){gain(t.coins,t.x,t.y-30,t.f);t.coins=0}});if(c2)s.push({w:1.2,done(){t.dirty=false;SFX.sweep()}});return mk(a,['t'+t.id],s,null,null,c2&&!c1?'clean':'svc')}
 function tSweep(a,d){return mk(a,['d'+d.id],[to(d.f,d.x,d.y+8),{w:1,done(){dirt.splice(dirt.indexOf(d),1);SFX.sweep()}}],()=>dirt.includes(d),null,'clean')}
 function tWater(a,p){if(!p.on||p.d.st!=='dry')return null;return mk(a,['p'+p.i],[to('R',p.x,p.y+22),{w:.8,done(){p.d.st='grow';p.d.t=0;SFX.pour()}}],()=>p.d.st==='dry',null,'herb')}
-function tHarvest(a,p){if(!p.on||p.d.st!=='ready')return null;return mk(a,['p'+p.i],[to('R',p.x,p.y+22),{w:.8,done(){p.d.st='dry';S.inv.herb+=2;flt(p.x,p.y-30,'+2 สมุนไพร','#d9ffb0');SFX.pop()}}],()=>p.d.st==='ready',null,'herb')}
+function tHarvest(a,p){if(!p.on||p.d.st!=='ready')return null;if(S.inv.herb>=capOf('herb')){why='โกดังสมุนไพรเต็ม ขายออกหรือนำไปใช้ก่อน';return null}return mk(a,['p'+p.i],[to('R',p.x,p.y+22),{w:.8,done(){p.d.st='dry';const got=invAdd('herb',ECON.herbYield);flt(p.x,p.y-30,'+'+got+' สมุนไพร','#d9ffb0');SFX.pop()}}],()=>p.d.st==='ready',null,'herb')}
 function tExorcise(a,g){if(a!==P)return null;return mk(a,['g'+g.id],[to(g.f,g.x,g.y+30,g),{w:1.2,done(){ghosts.splice(ghosts.indexOf(g),1);S.rep=clamp(S.rep+1,0,100);flt(g.x,g.y-40,'ไล่วิญญาณสำเร็จ!','#cfc8da');SFX.ghost();burst(g.x,g.y,'#cfc8da',14)}}],()=>ghosts.includes(g))}
 function tShoo(a,r){return mk(a,['r'+r.id],[to(r.f,r.x,r.y+12,r),{w:.35,done(){rats.splice(rats.indexOf(r),1);flt(r.x,r.y-24,'ไล่ไปแล้ว!','#fff');SFX.squeak()}}],()=>rats.includes(r),null,'clean')}
 function tCheckin(a,c){if(c.st!=='waitIn')return null;const b=W.beds.find(b=>b.f===c.floor&&!b.guest&&!b.dirty);if(!b){why='ไม่มีเตียงว่างที่สะอาด';return null}
@@ -389,22 +409,22 @@ const adjType=(f,t)=>t==='R'?f===NF()-1:[f-1,f+1].some(i=>S.floors[i]&&S.floors[
 function payAct(c,base,f){const tip=Math.round(base*.25*c.pat*tipMul(c));gain(base+tip,c.x,c.y-70,f);st&&(st.tips+=tip,st.served++);addXp(base*.6);S.rep=clamp(S.rep+.25+c.pat*.4,0,100);satisfied(c)}
 function tSell(a,c){if(c.st!=='waitPotion')return null;const fl=S.floors[c.q.f];if(fl.stock<=0){why='ยาหมดชั้นวาง แตะหม้อปรุงยาเพื่อปรุงเพิ่ม (สมุนไพร 2)';return null}
  return mk(a,['c'+c.id],[to(c.floor,c.x-24,c.y+4),{w:.6,done(){if(fl.stock<=0){flt(c.x,c.y-80,'ยาหมด!','#ffb3a0');return}fl.stock--;c.st='paid';
-  payAct(c,Math.round(26*(1+.25*(fl.lvl-1))*(c.vet?1.5:1)),c.q.f);flt(c.x,c.y-96,'ได้ยาแล้ว!','#b8f0c0');SFX.pop();leave(c)}}],()=>alive(c)&&c.st==='waitPotion',null,'svc')}
+  payAct(c,Math.round(ECON.price.potion*(1+ECON.lvStep*(fl.lvl-1))*(c.vet?1.5:1)),c.q.f);flt(c.x,c.y-96,'ได้ยาแล้ว!','#b8f0c0');SFX.pop();leave(c)}}],()=>alive(c)&&c.st==='waitPotion',null,'svc')}
 function tBrew(a,s){const fl=S.floors[s.f],mx=stockMax(fl);if(fl.stock>=mx){why='ชั้นวางยาเต็มแล้ว';return null}if(S.inv.herb<2){why='ปรุงยาต้องใช้สมุนไพร 2 กำ (ปลูกบนดาดฟ้าหรือซื้อ)';return null}let paid=false;
- return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:5,start(){if(S.inv.herb<2)return false;S.inv.herb-=2;paid=true;s.on=true},done(){paid=false;s.on=false;const n=2+(adjType(s.f,'R')?1:0);fl.stock=Math.min(mx,fl.stock+n);flt(s.x,s.y-56,'+'+n+' ขวดยา','#b8f0c0');SFX.ding()}}],null,()=>{s.on=false;if(paid)S.inv.herb+=2},'herb')}
+ return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:5,start(){if(S.inv.herb<2)return false;invUse('herb',2);paid=true;s.on=true},done(){paid=false;s.on=false;const n=2+(adjType(s.f,'R')?1:0);fl.stock=Math.min(mx,fl.stock+n);flt(s.x,s.y-56,'+'+n+' ขวดยา','#b8f0c0');SFX.ding()}}],null,()=>{s.on=false;if(paid)invBack('herb',2)},'herb')}
 function tStoke(a,s){const fl=S.floors[s.f];if(fl.heat>85){why='น้ำร้อนพอแล้ว';return null}
  return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:2.5,done(){fl.heat=100;burst(s.x,s.y-24,'#ffb050',10);SFX.pour()}}],null,null,'clean')}
 function tFix(a,d){if(!d.broken)return null;return mk(a,['y'+d.id],[to(d.f,d.x+20,d.y),{w:2.5,done(){d.broken=false;SFX.clang(1);burst(d.dx,d.dy-30,'#ffcf5a',6)}}],()=>d.broken,null,'smith')}
 function tDrain(a,t){if(!t.dirty||t.c)return null;return mk(a,['u'+t.id],[to(t.f,t.x+30,t.y+6),{w:2,done(){t.dirty=false;SFX.pour()}}],()=>t.dirty&&!t.c,null,'clean')}
 function tPerform(a,s){const seated=()=>W.seats.filter(x=>x.f===s.f&&x.c&&x.c.st==='waitShow');if(!seated().length){why='ยังไม่มีผู้ชมนั่งรอ';return null}
- return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:5,start(){s.on=true},done(){s.on=false;const fl=S.floors[s.f],k=(1+.25*(fl.lvl-1))*(adjType(s.f,'hall')?1.3:1);
-  seated().forEach(x=>{const c=x.c;c.st='paid';payAct(c,Math.round(14*k*(.6+.4*c.pat)*(c.vet?1.5:1)),s.f);leave(c)});
+ return mk(a,['s'+s.id],[to(s.f,s.wx,s.wy),{w:5,start(){s.on=true},done(){s.on=false;const fl=S.floors[s.f],k=(1+ECON.lvStep*(fl.lvl-1))*(adjType(s.f,'hall')?1.3:1);
+  seated().forEach(x=>{const c=x.c;c.st='paid';payAct(c,Math.round(ECON.price.show*k*(.6+.4*c.pat)*(c.vet?1.5:1)),s.f);leave(c)});
   customers.forEach(c=>{if(c.pat!=null&&c.st!=='leave')c.pat=Math.min(1,c.pat+.2)});flt(s.x,s.y-100,'♪ ปรบมือกึกก้อง! ลูกค้าทั้งตึกอารมณ์ดีขึ้น','#ffe9a8');SFX.level()}}],null,()=>{s.on=false},'svc')}
-function finishTrain(c){const d=c.q;d.broken=true;payAct(c,Math.round(18*(1+.25*(lvOf(d.f)-1))*(c.vet?1.5:1)),d.f);flt(c.x,c.y-96,'ฝึกเสร็จ!','#fff');
+function finishTrain(c){const d=c.q;d.broken=true;payAct(c,Math.round(ECON.price.train*(1+ECON.lvStep*(lvOf(d.f)-1))*(c.vet?1.5:1)),d.f);flt(c.x,c.y-96,'ฝึกเสร็จ!','#fff');
  const tb=W.tubs.filter(t=>!t.c&&!t.dirty&&S.floors[t.f].heat>15);
- if(S.phase==='night'&&tb.length&&Math.random()<(adjType(d.f,'bath')?.7:.4)){d.c=null;const t=pick(tb);t.c=c;c.q=t;c.kind='bath';c.st='in';c.tf=t.f;c.tx=t.x;c.ty=t.y;c.pat=1;flt(c.x,c.y-116,'ไปแช่น้ำร้อนต่อ','#bfe3ff')}else leave(c)}
+ if(S.phase==='night'&&tb.length&&Math.random()<(adjType(d.f,'bath')?ECON.bathAfterTrain.adj:ECON.bathAfterTrain.far)){d.c=null;const t=pick(tb);t.c=c;c.q=t;c.kind='bath';c.st='in';c.tf=t.f;c.tx=t.x;c.ty=t.y;c.pat=1;flt(c.x,c.y-116,'ไปแช่น้ำร้อนต่อ','#bfe3ff')}else leave(c)}
 function finishBath(c){const t=c.q;t.dirty=true;const fl=S.floors[t.f],hot=fl.heat>50;
- payAct(c,Math.round(16*(1+.25*(fl.lvl-1))*(hot?1.2:1)*(adjType(t.f,'train')?1.3:1)*(c.vet?1.5:1)),t.f);flt(c.x,c.y-60,hot?'สบายตัว!':'น้ำอุ่นไปหน่อย','#bfe3ff');leave(c);c.x+=30}
+ payAct(c,Math.round(ECON.price.bath*(1+ECON.lvStep*(fl.lvl-1))*(hot?ECON.price.bathHot:1)*(adjType(t.f,'train')?1.2:1)*(c.vet?1.5:1)),t.f);flt(c.x,c.y-60,hot?'สบายตัว!':'น้ำอุ่นไปหน่อย','#bfe3ff');leave(c);c.x+=30}
 /* candidate list for staff (with skill & floor) */
 function candidates(a){const L=[],add=(f,x,y,pri,sk,make,urg)=>L.push({f,x,y,pri,sk,make,urg});
  orders.forEach(o=>{if(o.status==='ready')add(o.f,o.c.x,o.c.y,3,'svc',()=>tDeliver(a,o),o.c.pat<.35);if(o.status==='queued')add(o.f,o.c.x,o.c.y,2,'cook',()=>cookAny(a,o))});
@@ -413,7 +433,7 @@ function candidates(a){const L=[],add=(f,x,y,pri,sk,make,urg)=>L.push({f,x,y,pri
  W.tables.forEach(t=>{if(t.coins>0)add(t.f,t.x,t.y,1.6,'svc',()=>tBus(a,t,true,false));if(t.dirty&&!t.cust&&!t.coins)add(t.f,t.x,t.y,1.5,'clean',()=>tBus(a,t,false,true))});
  dirt.forEach(d=>add(d.f,d.x,d.y,1.2,'clean',()=>tSweep(a,d)));rats.forEach(r=>add(r.f,r.x,r.y,2,'clean',()=>tShoo(a,r),true));
  W.beds.forEach(b=>{if(b.dirty&&!b.guest)add(b.f,fp(b.f,b.u0,.5).x,fp(b.f,b.u0,.5).y,1.1,'clean',()=>tMakeBed(a,b))});
- W.plots.forEach(p=>{if(p.on&&p.d.st==='ready')add('R',p.x,p.y,1.4,'herb',()=>tHarvest(a,p));if(p.on&&p.d.st==='dry')add('R',p.x,p.y,.9,'herb',()=>tWater(a,p))});
+ W.plots.forEach(p=>{if(p.on&&p.d.st==='ready'&&S.inv.herb<capOf('herb'))add('R',p.x,p.y,1.4,'herb',()=>tHarvest(a,p));if(p.on&&p.d.st==='dry')add('R',p.x,p.y,.9,'herb',()=>tWater(a,p))});
  customers.forEach(c=>{if(c.st==='waitPotion')add(c.floor,c.x,c.y,2.5,'svc',()=>tSell(a,c),c.pat<.35)});
  W.st.forEach(s=>{const fl=S.floors[s.f];
   if(s.k==='cauldron'&&fl.stock<stockMax(fl)&&S.inv.herb>=2)add(s.f,s.x,s.y,fl.stock<2?2.2:1,'herb',()=>tBrew(a,s));
@@ -421,7 +441,7 @@ function candidates(a){const L=[],add=(f,x,y,pri,sk,make,urg)=>L.push({f,x,y,pri
   if(s.k==='stage'){const se=W.seats.filter(x=>x.f===s.f),sat=se.filter(x=>x.c&&x.c.st==='waitShow');if(sat.length&&(sat.length>=Math.ceil(se.length/2)||sat.some(x=>x.c.pat<.45)))add(s.f,s.x,s.y,2.4,'svc',()=>tPerform(a,s),sat.some(x=>x.c.pat<.3))}});
  W.dummies.forEach(d=>{if(d.broken&&!d.c)add(d.f,d.x,d.y,1.6,'smith',()=>tFix(a,d))});
  W.tubs.forEach(t=>{if(t.dirty&&!t.c)add(t.f,t.x,t.y,1.5,'clean',()=>tDrain(a,t))});
- if(S.inv.ore>=2&&S.inv.ingot<6)W.st.filter(s=>s.k==='smelter').forEach(s=>add(s.f,s.x,s.y,.6,'smith',()=>tSmelt(a,s)));
+ if(S.inv.ore>=2&&S.inv.ingot<Math.min(capOf('ingot'),S.keep.ingot+2))W.st.filter(s=>s.k==='smelter').forEach(s=>add(s.f,s.x,s.y,.6,'smith',()=>tSmelt(a,s)));
  return L}
 const DUTY_ROOMS={svc:['hall','stage','alch','inn'],cook:['hall'],smith:['forge','train'],herb:['R','alch'],clean:['hall','bath','inn']};
 function homeFloor(m){if(m.assign!=='auto'){const f=m.assign.find(x=>x==='R'||S.floors[x]);return f==null?0:f}
@@ -467,7 +487,7 @@ function ownerTask(g){const e=g.e,a=P;
   if(e.k==='stove'||e.k==='bar'){for(const o of orders)if(o.status==='queued'&&o.f===e.f&&FOOD[o.r].st===e.k){const t=tCook(a,o,e);if(t)return t}
    why=why||(e.k==='bar'?'ยังไม่มีออเดอร์เครื่องดื่ม':'ยังไม่มีออเดอร์อาหารที่ใช้เตา');return null}
   for(const j of jobs)if(j.status==='queued'&&j.f===e.f&&FORGE[j.r].st===e.k){const t=tForge(a,j,e);if(t)return t}
-  if(e.k==='smelter'){const t=tSmelt(a,e);if(t)return t;why=why||'ต้องมีแร่ 2 ก้อนเพื่อหลอมเป็นแท่งเหล็ก (ซื้อได้ที่ร้านวัตถุดิบ)';return null}
+  if(e.k==='smelter'){const t=tSmelt(a,e);if(t)return t;why=why||'ต้องมีแร่ 2 ก้อนเพื่อหลอมเป็นแท่งเหล็ก (ซื้อได้ที่คลังวัตถุดิบ)';return null}
   why=why||'ยังไม่มีงานตีเหล็กรออยู่';return null;
  case 't':return tBus(a,e,true,true)||(why=e.cust?'มีลูกค้านั่งอยู่':'โต๊ะนี้สะอาดพร้อมใช้',null);
  case 'd':return tSweep(a,e);
@@ -531,7 +551,7 @@ function spawn(){
  const cls=reg?CLS[reg.cls]:pick(CLS),fo=cls.food.filter(r=>FOOD[r].lv<=S.level),go=cls.forge.filter(r=>FORGE[r].lv<=S.level);
  const aq=W.aq.filter(q=>!q.c),dm=W.dummies.filter(d=>!d.c&&!d.broken),tb=W.tubs.filter(t=>!t.c&&!t.dirty&&S.floors[t.f].heat>15),se=W.seats.filter(x=>!x.c);
  const opts=[];if(ft.length&&fo.length)opts.push(['food',1,ft]);if(fq.length&&go.length)opts.push(['forge',forgeShare()*1.6,fq]);
- if(aq.length)opts.push(['potion',covers('herb')||covers('svc')?.5:.35,aq]);if(dm.length)opts.push(['train',.45,dm]);if(tb.length)opts.push(['bath',.4,tb]);if(se.length)opts.push(['show',.55,se]);
+ if(aq.length)opts.push(['potion',covers('herb')||covers('svc')?.5:.35,aq]);if(dm.length)opts.push(['train',.45,dm]);if(tb.length)opts.push(['bath',.3,tb]);if(se.length)opts.push(['show',.55,se]);
  if(!opts.length)return;let rr=Math.random()*opts.reduce((a,o)=>a+o[1],0),op=opts[0];for(const o of opts){if((rr-=o[1])<=0){op=o;break}}
  const kind=op[0];const trait=Math.random()<.35?pick(Object.keys(CT)):null;
  let want=kind==='food'?pick(fo):kind==='forge'?pick(go):kind;if(trait==='drunk'&&kind==='food')want='ale';
@@ -549,7 +569,7 @@ function bump(x,y){if(T-lastServe<7)combo++;else combo=1;lastServe=T;if(st)st.be
 function tipMul(c){let m=(c.cmb||1)*(S.event==='moon'?1.2:1);if(c.trait==='generous')m*=2;if(c.trait==='impatient')m*=1.3;return m}
 function satisfied(c){if(c.reg){c.reg.loyal++;return}
  if(!c.vamp&&c.pat>.5&&Math.random()<.3&&S.regulars.length<10){const r={id:++S.rid,name:freeName(c.g),cls:CLS.indexOf(c.cls),g:c.g,hair:c.look.hair,loyal:1};S.regulars.push(r);c.reg=r;flt(c.x,c.y-110,r.name+' กลายเป็นลูกค้าประจำ','#e9b65a')}}
-function innFloors(){return W.beds.filter(b=>!b.guest&&!b.dirty&&!customers.some(c=>c.wantBed===b.f&&c.st!=='leave')).map(b=>b.f)}
+function innFloors(){const L=[];S.floors.forEach((fl,f)=>{if(fl.type!=='inn')return;const free=W.beds.filter(b=>b.f===f&&!b.guest&&!b.dirty).length,pend=customers.filter(c=>c.wantBed===f&&(c.st==='toInn'||c.st==='waitIn')).length;for(let i=0;i<free-pend;i++)L.push(f)});return L}
 function finishFood(c){const base=Math.round(FOOD[c.want].p*(c.vamp?2.5:1)*(c.vet?1.5:1));let tip=Math.round(base*.32*c.pat*(CL/100)*(1+cozy()/120)*tipMul(c));
  if(c.trait==='neat'&&CL<80){tip=0;S.rep=clamp(S.rep-1,0,100);flt(c.x,c.y-110,'ร้านสกปรก! ไม่ให้ทิป','#ffb3a0')}
  c.t.coins+=base+tip;st&&(st.tips+=tip);c.t.dirty=true;const nd=c.trait==='drunk'?2:(Math.random()<.4?1:0);
@@ -593,18 +613,21 @@ function startNight(){S.phase='night';nightT=0;closeT=0;st=newStats();combo=0;sp
  banner('คืนที่ '+S.night,S.event?EV[S.event].n+': '+EV[S.event].d:'เป้ารายได้คืนนี้ '+goalOf(S.night)+' ทอง');SFX.bell();save()}
 function endNight(){let auto=0;W.tables.forEach(t=>{auto+=t.coins;if(t.coins){const k=fKey(t.f);st.by[k]=(st.by[k]||0)+t.coins}t.coins=0;t.cust=null});S.gold+=auto;st.income+=auto;
  // inn rent
- let rent=0;customers.filter(c=>c.st==='sleep'&&c.bed).forEach(c=>{const f=c.bed.f,lv=S.floors[f].lvl,adj=[f-1,f+1].some(i=>S.floors[i]&&S.floors[i].type==='hall');const v=Math.round(25*(1+.2*(lv-1))*(adj?1.2:1)*(c.vet?1.5:1));rent+=v;c.bed.dirty=true;c.bed.guest=null;const k=fKey(f);st.by[k]=(st.by[k]||0)+v});
+ let rent=0;customers.filter(c=>c.st==='sleep'&&c.bed).forEach(c=>{const f=c.bed.f,lv=S.floors[f].lvl,adj=[f-1,f+1].some(i=>S.floors[i]&&S.floors[i].type==='hall');const v=Math.round(ECON.price.inn*(1+ECON.lvStep*(lv-1))*(adj?1.2:1)*(c.vet?1.5:1));rent+=v;c.bed.dirty=true;c.bed.guest=null;const k=fKey(f);st.by[k]=(st.by[k]||0)+v});
  S.gold+=rent;st.income+=rent;st.rent=rent;
+ let sold=0,bought=0;const budget=Math.max(0,Math.round(S.gold*.25));const soldN={};for(const k in ECON.mat){const ex=S.inv[k]-S.keep[k];if(ex>0&&S.autoSell){S.inv[k]-=ex;sold+=Math.round(ex*ECON.mat[k].sell);soldN[k]=ex}
+  if(ex<0&&S.autoBuy){const n=Math.min(-ex,Math.floor(Math.max(0,budget-bought)/ECON.mat[k].buy));if(n>0){S.inv[k]+=n;bought+=n*ECON.mat[k].buy;S.led[k].buy+=n}}}S.gold+=sold-bought;
+ const led=S.led;S.led=LED0();
  agents.forEach(a=>{cancel(a);if(a.riding){a.riding=false;a.floor=a.rideF;const p=liftIn(a.floor);a.x=p.x;a.y=p.y}});customers=[];orders=[];jobs=[];ghosts=[];rats=[];MG=null;[W.fq,W.aq,W.dummies,W.tubs,W.seats].forEach(L=>L.forEach(q=>q.c=null));W.st.forEach(s=>s.on=false);
  const wages=S.staff.reduce((s,m)=>s+wageOf(m),0),rentP=rentOf(),goal=goalOf(S.night),sat=st.served/Math.max(1,st.served+st.angry);
  S.gold-=wages+rentP;const stars=st.served===0?0:st.income>=goal?(sat>=.9?3:2):1;
  S.rep=clamp(S.rep+[-3,0,2,4][stars]-(S.gold<0?5:0),0,100);addXp(stars*20);
  const ret=[];S.quests.forEach(q=>{q.left--;if(q.left<=0)ret.push(q.name+' กลับจากเควสต์ "'+q.q+'" พร้อม'+reward())});S.quests=S.quests.filter(q=>q.left>0);
  S.staff.forEach(m=>m.energy=100);
- S.lastSum={night:S.night,income:st.income,tips:st.tips,served:st.served,angry:st.angry,forge:st.forge,best:st.best,wages,rent:rentP,goal,stars,ret,event:S.event,by:st.by,innRent:rent};
+ S.lastSum={night:S.night,income:st.income,tips:st.tips,served:st.served,angry:st.angry,forge:st.forge,best:st.best,wages,rent:rentP,goal,stars,ret,event:S.event,by:st.by,innRent:rent,sold,bought,soldN,led};
  S.night++;S.event=null;S.phase='day';genCands();SFX.bell();save();openM('day')}
 function reward(){const r=Math.random();
- if(r<.25){S.inv.ore+=4;return'แร่หายาก ×4'}if(r<.45){S.inv.ingot+=2;return'แท่งเหล็ก ×2'}if(r<.62){S.inv.herb+=6;return'สมุนไพรป่า ×6'}
+ if(r<.25){invAdd('ore',4);return'แร่หายาก ×4'}if(r<.45){invAdd('ingot',2);return'แท่งเหล็ก ×2'}if(r<.62){invAdd('herb',6);return'สมุนไพรป่า ×6'}
  if(r<.82){const g=40+S.night*8;S.gold+=g;return'ทองค่าคุ้มครอง '+g}S.rep=clamp(S.rep+6,0,100);return'ชื่อเสียงร้าน +6'}
 
 function update(dt){
@@ -626,7 +649,7 @@ function update(dt){
  ghosts.forEach(g=>{if(R.has('g'+g.id)&&Math.hypot(P.x-g.x,P.y-g.y)<60)return;if(!g.tx||Math.hypot(g.tx-g.x,g.ty-g.y)<4){const p=fp(g.f,rnd(.1,.9),rnd(.1,.7));g.tx=p.x;g.ty=p.y-30}moveTo(g,g.tx,g.ty,30,dt);
   g.dropT-=dt;if(g.dropT<=0){g.dropT=7;if(dirt.length<12){dirt.push({id:++uid,f:g.f,x:g.x,y:g.y+30});flt(g.x,g.y-30,'ฮึ่ๆๆ','#cfc8da')}}});
  rats.forEach(r=>{if(R.has('r'+r.id))return;if(!r.tx||Math.hypot(r.tx-r.x,r.ty-r.y)<3){const p=fp(r.f,rnd(.05,.6),rnd(.55,.95));r.tx=p.x;r.ty=p.y}moveTo(r,r.tx,r.ty,70,dt);
-  r.eatT-=dt;if(r.eatT<=0){r.eatT=rnd(8,11);if(S.inv.herb>0){S.inv.herb--;flt(r.x,r.y-20,'หนูขโมยสมุนไพร!','#ffb3a0');SFX.squeak()}}});
+  r.eatT-=dt;if(r.eatT<=0){r.eatT=rnd(8,11);if(S.inv.herb>0){invUse('herb',1,'lost');flt(r.x,r.y-20,'หนูขโมยสมุนไพร!','#ffb3a0');SFX.squeak()}}});
  floats.forEach(f=>{f.t+=dt;f.y-=22*dt});floats=floats.filter(f=>f.t<1.7);
  parts.forEach(p=>{p.t+=dt;if(p.k==='sp'){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=380*dt}else if(p.k==='st'){p.y-=26*dt;p.x+=Math.sin(p.t*5)*.3}});parts=parts.filter(p=>p.t<p.d);
  W.st.forEach(s=>{if(s.k==='stove'&&orders.some(o=>o.st===s)&&Math.random()<dt*5)parts.push({k:'st',x:s.x+rnd(-8,8),y:s.y-40,t:0,d:1.2})});
@@ -1062,7 +1085,7 @@ function render(){if(bgDirty)buildBG();X=ctx;camY+=(camT-camY)*.18;if(Math.abs(c
 
 /* =================== UI =================== */
 function hud(){const s=(id,v)=>{const e=$(id);if(e.textContent!==String(v))e.textContent=v};s('#hG',S.gold);s('#hL',S.level);s('#hR',Math.round(S.rep));s('#hC',Math.round(CL));s('#hZ',cozy());s('#hP',prest());
- s('#iH',S.inv.herb);s('#iO',S.inv.ore);s('#iI',S.inv.ingot);$('#hX').style.width=Math.min(100,S.exp/needXp(S.level)*100)+'%';
+ s('#iH',S.inv.herb);s('#iO',S.inv.ore);s('#iI',S.inv.ingot);[['#iH','herb'],['#iO','ore'],['#iI','ingot']].forEach(([id,k])=>{$(id).style.color=S.inv[k]>=capOf(k)?'#ffcf5a':S.inv[k]<2?'#ff9a9a':''});$('#hX').style.width=Math.min(100,S.exp/needXp(S.level)*100)+'%';
  s('#hN',S.phase==='tutorial'?'บทสอน':S.phase==='day'?'กลางวัน':S.phase==='closing'?'ใกล้รุ่ง คืนที่ '+S.night:'คืนที่ '+S.night);
  $('#hNB').style.width=(S.phase==='night'?nightT/NIGHT*100:S.phase==='closing'?100:0)+'%';
  s('#hGoal',night()?'รายได้ '+st.income+'/'+goalOf(S.night):'');s('#hEv',night()&&S.event?EV[S.event].n:'');
@@ -1097,13 +1120,13 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   if(s){const by=s.by||{},mx=Math.max(1,...Object.values(by));
    h+=`<div class="stars" aria-label="${s.stars} ดาว">${[0,1,2].map(i=>`<span class="${i<s.stars?'':'off'}">★</span>`).join('')}</div><p style="text-align:center;margin:0;font-size:13px;color:#5e4656">เป้า ${s.goal} · เสิร์ฟ ${s.served} ครั้ง · โกรธ ${s.angry} คน · คอมโบสูงสุด x${s.best}</p>
    <p class="hd">รายได้แยกตามชั้น</p>`+Object.keys(by).sort().map(k=>{const f=k==='R'?'R':+k,nm=f==='R'?'ดาดฟ้า':(f+1)+'F '+(S.floors[f]?ROOMS[S.floors[f].type].n:''),col=f==='R'?'#7fc46a':S.floors[f]?ROOMS[S.floors[f].type].c:'#999';return`<div class="fbar"><span>${nm}</span><span class="t"><i style="width:${by[k]/mx*100}%;background:${col}"></i></span><b style="text-align:right">${by[k]}</b></div>`}).join('')+
-   `<div class="sum"><span>รายได้รวม</span><span>${s.income}</span><span>ทิป</span><span>${s.tips}</span>${s.innRent?`<span>ค่าห้องพัก</span><span>${s.innRent}</span>`:''}<span class="neg">ค่าจ้างพนักงาน</span><span class="neg">-${s.wages}</span><span class="neg">ค่าเช่าและค่าดูแลตึก</span><span class="neg">-${s.rent}</span><span class="tot">เงินคงเหลือ</span><span class="tot">${G_}</span></div>`;
+   `<div class="sum"><span>รายได้รวม</span><span>${s.income}</span><span>ทิป</span><span>${s.tips}</span>${s.innRent?`<span>ค่าห้องพัก</span><span>${s.innRent}</span>`:''}<span class="neg">ค่าจ้างพนักงาน</span><span class="neg">-${s.wages}</span><span class="neg">ค่าเช่าและค่าดูแลตึก</span><span class="neg">-${s.rent}</span>${s.sold?`<span>ขายวัตถุดิบส่วนเกิน</span><span>+${s.sold}</span>`:''}${s.bought?`<span class="neg">เติมวัตถุดิบให้ถึงเป้า</span><span class="neg">-${s.bought}</span>`:''}<span class="tot">เงินคงเหลือ</span><span class="tot">${G_}</span></div>`;
    if(G_<0)h+=`<div class="note">เงินติดลบ! ชื่อเสียงลดลง ซื้อของไม่ได้จนกว่าจะหาเงินได้</div>`;
    s.ret.forEach(r=>{h+=`<div class="note">${esc(r)}</div>`});
    const tired=S.staff.filter(m=>m.energy<40);if(tired.length)h+=`<div class="note">${tired.map(m=>esc(m.name)).join(', ')} เหนื่อยมาก ชงชาสมุนไพรให้ได้ที่เมนูพนักงาน</div>`}
   else h+=`<p>ร้านพร้อมเปิดแล้ว</p>`;
   h+=`<div class="note">กลางวันนี้: สร้างหรืออัปเกรดชั้นได้ที่ "สร้างห้อง" · มีผู้สมัครงานใหม่ ${S.cands.length} คน<br>คืนนี้: เป้ารายได้ ${goalOf(S.night)} · ค่าจ้างรวม ${S.staff.reduce((a,m)=>a+wageOf(m),0)} · ค่าเช่า ${rentOf()}</div>
-  <div class="seg" style="margin-top:10px">${[['build','สร้างห้อง'],['staff','พนักงาน'],['decor','ตกแต่ง'],['shop','ซื้อวัตถุดิบ']].map(([k,l])=>`<button data-a="goto" data-k="${k}" style="min-height:44px;flex:1">${l}</button>`).join('')}</div>
+  <div class="seg" style="margin-top:10px">${[['build','สร้างห้อง'],['staff','พนักงาน'],['decor','ตกแต่ง'],['shop','คลังวัตถุดิบ']].map(([k,l])=>`<button data-a="goto" data-k="${k}" style="min-height:44px;flex:1">${l}</button>`).join('')}</div>
   <button class="big" data-a="open">เปิดร้านคืนที่ ${S.night}</button>`}
  else if(M==='staff'){const tab=MS.stab||'team';t='พนักงาน';
   h+=`<div class="tabs"><button data-a="stab" data-k="team" aria-pressed="${tab==='team'}">ทีมงาน (${S.staff.length})</button><button data-a="stab" data-k="cands" aria-pressed="${tab==='cands'}">ผู้สมัคร (${S.cands.length})</button></div>`;
@@ -1132,8 +1155,17 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   DECOR.forEach(d=>{h+=item(dot(d.slot==='w'?'#c9a24a':'#5a3824'),d.n+(d.slot==='w'?' (ผนัง)':' (พื้น)'),(L<d.lv?'ต้องการ Lv '+d.lv+' · ':'')+`อบอุ่น +${d.cz} · หรูหรา +${d.pr}`,btn('dsel',d.id,sel===d.id?'เลือกอยู่':d.cost+' ทอง',L>=d.lv&&G_>=d.cost))});
   if(sel){const d=DECOR.find(x=>x.id===sel);h+=`<p class="hd">วาง "${d.n}" ที่ชั้นไหน</p><div class="seg">`+S.floors.map((fl,f)=>{const arr=d.slot==='w'?fl.dw:fl.df,freeN=arr.filter(x=>!x).length;return`<button data-a="dput" data-k="${f}" ${freeN?'':'disabled'}>${fLabel(f)} (ว่าง ${freeN})</button>`}).join('')+'</div>'}
   h+=`<p class="hd">ของที่วางแล้ว</p>`;S.floors.forEach((fl,f)=>{[...fl.dw.map((id,i)=>['w',i,id]),...fl.df.map((id,i)=>['f',i,id])].forEach(([s,i,id])=>{if(id)h+=item(dot('#3a2a40'),DECOR.find(x=>x.id===id).n,fLabel(f)+' · '+(s==='w'?'ผนัง':'พื้น'),btn('drm',f+':'+s+':'+i,'เก็บออก',true,'ghost'))})})}
- else if(M==='shop'){t='ซื้อวัตถุดิบ';SHOP.forEach(s=>{h+=item(dot(s.k==='herb'?'#6fae4a':s.k==='ore'?'#7d7a86':'#c4ccd6'),s.n,'มีอยู่ '+S.inv[s.k],btn('buy',s.k,s.cost+' ทอง',G_>=s.cost))});
-  h+=item(dot('#6fae4a'),'ขายสมุนไพรส่วนเกิน ×5','มีอยู่ '+S.inv.herb,btn('sell','herb','ขาย +12 ทอง',S.inv.herb>=5));h+=`<p class="hd">แร่ 2 ก้อน หลอมที่เตาหลอมได้แท่งเหล็ก 1 แท่ง · สมุนไพรปลูกฟรีบนดาดฟ้า</p>`}
+ else if(M==='shop'){t='คลังวัตถุดิบ';const L=S.lastSum&&S.lastSum.led;
+  h+=`<p class="hint">แต่ละอย่างมีความจุ เต็มแล้วผลิตหรือเก็บเพิ่มไม่ได้ · ตั้ง "เป้าคลัง" (ขีดแดงบนแถบ) ทุกเช้าระบบจะขายส่วนที่เกินและซื้อเติมส่วนที่ขาดให้อัตโนมัติ (ใช้เงินซื้อไม่เกิน 25% ของเงินที่มี)</p>`;
+  Object.entries(ECON.mat).forEach(([k,m])=>{const cap=capOf(k),v=S.inv[k],col=v>=cap?'#c9a24a':v<2?'#a3283c':'#5a9e4b',l=L&&L[k],q=SHOP.find(x=>x.k===k),cost=m.buy*q.q;
+   let flow='';if(l){const net=l.prod-l.use-l.lost;flow=net>4?`<b class="warn">ผลิตเกินใช้ +${net}</b>`:l.prod+l.buy<l.use+l.lost-1?`<b class="bad">ไม่พอใช้ ควรเพิ่มเป้าคลังหรือแหล่งผลิต</b>`:'<b class="okk">พอดี</b>'}
+   h+=`<div class="card mat"><div class="row"><b style="flex:1;font-size:15px">${m.n}</b><span>${v} / ${cap}</span></div><div class="mbar"><i style="width:${Math.min(100,v/cap*100)}%;background:${col}"></i><em style="left:${Math.min(100,S.keep[k]/cap*100)}%"></em></div>
+   ${l?`<small>รอบที่แล้ว: ผลิต +${l.prod} · ซื้อ +${l.buy} · ใช้ −${l.use}${l.lost?' · หนูกิน −'+l.lost:''} · ${flow}</small>`:''}
+   <small>ได้จาก: ${m.src}</small><small>ใช้ทำ: ${m.use}</small>
+   <div class="row mrow"><span class="kp">เป้าคลัง<button data-a="keep" data-k="${k}:-2" class="ghost" aria-label="ลด">−</button><b>${S.keep[k]}</b><button data-a="keep" data-k="${k}:2" class="ghost" aria-label="เพิ่ม">+</button></span>
+   ${btn('buy',k,'ซื้อ '+q.q+' · '+cost,S.gold>=cost&&v<cap,'gold')}${btn('sell',k,'ขาย '+Math.min(5,v)+' · +'+Math.round(Math.min(5,v)*m.sell),v>0,'ghost')}</div></div>`});
+  h+=`<button class="big alt" data-a="auto">ขายส่วนที่เกินเป้าทุกเช้า: ${S.autoSell?'เปิด':'ปิด'}</button><button class="big alt" data-a="autob">ซื้อเติมให้ถึงเป้าทุกเช้า: ${S.autoBuy?'เปิด':'ปิด'}</button>`;
+  h+=item(dot('#8a6a3a'),'โกดัง Lv'+S.wh,'ความจุ ×'+ECON.whMul(S.wh).toFixed(1)+(S.wh<ECON.whMax?' → ×'+ECON.whMul(S.wh+1).toFixed(1):' (สูงสุด)'),S.wh<ECON.whMax?btn('wh',0,ECON.whCost(S.wh)+' ทอง',S.gold>=ECON.whCost(S.wh)):'')}
  else if(M==='events'){t='กิจกรรมและเทศกาล';
   h+=night()&&S.event?`<div class="note"><b>คืนนี้: ${EV[S.event].n}</b><br>${EV[S.event].d}</div>`:`<div class="note">คืนนี้ไม่มีเหตุการณ์พิเศษ</div>`;
   h+=`<p class="hd">เหตุการณ์ที่สุ่มเกิดได้ยามดึก (ตั้งแต่คืนที่ 2)</p>`;Object.values(EV).forEach(e=>{h+=item(dot('#7a1828'),e.n,e.d)});
@@ -1145,7 +1177,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   S.regulars.forEach(r=>{const q=S.quests.find(x=>x.rid===r.id);h+=item(avatarSVG(custLook(CLS[r.cls],r.g,r.hair),40,58),esc(r.name)+' · '+CLS[r.cls].n,(q?`ออกเควสต์ "${q.q}"`:'อยู่ในเมือง')+' · ความผูกพัน '+r.loyal)});
   h+=`<p class="hd">ห้องและกิจกรรม (สร้างได้ห้องละ 1 ชั้น สูงสุด ${MAXF} ชั้น)</p>`;Object.values(ROOMS).forEach(r=>{h+=item(dot(r.c),r.n+(S.level<r.lv?' · Lv '+r.lv:''),r.act+(r.adj?' · โบนัส: '+r.adj[1]:''))});
   h+=`<p class="hd">นิสัยลูกค้า</p>`;Object.values(CT).forEach(c=>{h+=item(dot(c.c),c.n,c.d)});
-  h+=`<p class="hd">สมุนไพรใช้ทำอะไร</p>`+item(dot('#6fae4a'),'ทำเมนูราคาดี','สตูว์ (1) · ชาสมุนไพร (1) · พายเห็ด (2)')+item(dot('#6fae4a'),'ชงชาให้พนักงาน','ใช้ 2 กำ ฟื้นแรงเต็ม')+item(dot('#6fae4a'),'ขายส่วนเกิน','5 กำ ได้ 12 ทอง');
+  h+=`<p class="hd">สมุนไพรใช้ทำอะไร</p>`+item(dot('#6fae4a'),'ทำเมนูราคาดี','สตูว์ (1) · ชาสมุนไพร (1) · พายเห็ด (2)')+item(dot('#6fae4a'),'ชงชาให้พนักงาน','ใช้ 2 กำ ฟื้นแรงเต็ม')+item(dot('#6fae4a'),'ขายส่วนเกิน','ตั้งจำนวนเก็บไว้ที่คลังวัตถุดิบ ส่วนเกินขายอัตโนมัติทุกเช้า');
   h+=`<p class="hd">อาหารและเครื่องดื่ม</p>`;Object.values(FOOD).forEach(r=>{if(r.lv<99)h+=item(dot('#4a2c1c'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='bar'?'บาร์':'เตา'} · ${r.p} ทอง ${needTxt(r.need)}`)});
   h+=`<p class="hd">งานโรงตีเหล็ก (ตีที่ทั่งเองจะได้เล่นมินิเกม)</p>`;Object.values(FORGE).forEach(r=>{h+=item(dot('#3d454e'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='smelter'?'เตาหลอม':'ทั่ง'} · ${r.p} ทอง ${needTxt(r.need)}`)});
   h+=`<button class="big alt" data-a="sound">เสียงเอฟเฟกต์: ${S.sound?'เปิด':'ปิด'}</button><button class="big alt" data-a="music">เพลงประกอบ: ${S.music?'เปิด':'ปิด'}</button><button class="big" data-a="reset">${armed==='reset'?'แตะอีกครั้งเพื่อยืนยันเริ่มใหม่':'เริ่มเกมใหม่ (ลบเซฟ)'}</button>`}
@@ -1168,7 +1200,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  if(a==='tutSkip'){M=null;$('#modal').hidden=true;paused=false;S.gold=160;endTut();return}
  if(a==='goto'){openM(k);return}
  if(a==='open'){M=null;$('#modal').hidden=true;paused=false;startNight();return}
- if(G_<0&&['hire','train','build','upF','upR','dsel','buy','reroll'].includes(a)){toast('เงินติดลบ ซื้อไม่ได้');return}
+ if(G_<0&&['hire','train','build','upF','upR','dsel','buy','reroll','wh'].includes(a)){toast('เงินติดลบ ซื้อไม่ได้');return}
  if(a==='hire'){const c=S.cands[+k];S.gold-=c.cost;const m={name:c.name,g:c.g,hair:c.hair,trait:c.trait,sk:c.sk,spec:c.spec,duty:c.spec,sub:defSub(c),energy:100,assign:'auto'};S.staff.push(m);addAgent(m);S.cands.splice(+k,1);MS.cx=null;toast('จ้าง'+m.name+'แล้ว!');SFX.coin();
   if(S.phase==='tutorial'){M=null;$('#modal').hidden=true;paused=false;return}}
  else if(a==='train'){const[i,sk]=k.split(':'),m=S.staff[+i];S.gold-=trainCost(m,sk);m.sk[sk]++;SFX.level();toast(m.name+' '+SKN[sk]+' เพิ่มเป็น '+m.sk[sk])}
@@ -1176,7 +1208,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='asg'){const[i,f]=k.split(':'),m=S.staff[+i];if(f==='auto')m.assign='auto';else{const v=f==='R'?'R':+f;let L=m.assign==='auto'?[]:m.assign.filter(x=>x!==v);if(L.length===(m.assign==='auto'?0:m.assign.length))L.push(v);m.assign=L.length?L:'auto'}const ag=agents.find(x=>x.ref===m);if(ag)cancel(ag)}
  else if(a==='stab'){MS.stab=k;MS.sel=null;MS.cx=null;MS.top=true}else if(a==='btab'){MS.btab=k}else if(a==='sf'){MS.sf=k}
  else if(a==='ssel'||a==='snav'){MS.sel=+k;armed='';MS.top=true}else if(a==='sback'){MS.sel=null}else if(a==='cx'){MS.cx=MS.cx===+k?null:+k}
- else if(a==='tea'){const m=S.staff[+k];S.inv.herb-=2;m.energy=100;toast(m.name+' หายเหนื่อยแล้ว');SFX.pour()}
+ else if(a==='tea'){const m=S.staff[+k];invUse('herb',2);m.energy=100;toast(m.name+' หายเหนื่อยแล้ว');SFX.pour()}
  else if(a==='fire'){if(armed!=='fire'+k){armed='fire'+k;renderM();return}const m=S.staff.splice(+k,1)[0];const ag=agents.find(x=>x.ref===m);if(ag){cancel(ag);agents.splice(agents.indexOf(ag),1)}armed='';MS.sel=null;toast(m.name+' ออกจากร้านไปแล้ว')}
  else if(a==='reroll'){S.gold-=10;genCands()}
  else if(a==='build'){const r=ROOMS[k];S.gold-=r.cost;S.floors.push({type:k,lvl:1,dw:[null,null],df:[null,null]});buildWorld();resize();toast('สร้าง'+r.n+'ที่ชั้น '+S.floors.length+' แล้ว!');SFX.level();const f=S.floors.length-1;camT=clamp(fTop(f)+FH/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=4}
@@ -1185,8 +1217,11 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='dsel'){MS.decor=MS.decor===k?null:k}
  else if(a==='dput'){const d=DECOR.find(x=>x.id===MS.decor),fl=S.floors[+k],arr=d.slot==='w'?fl.dw:fl.df,i=arr.indexOf(null);if(i<0)return;arr[i]=d.id;S.gold-=d.cost;MS.decor=null;bgDirty=true;toast('วาง'+d.n+'ที่ชั้น '+(+k+1)+' แล้ว');SFX.ding()}
  else if(a==='drm'){const[f,s,i]=k.split(':');const arr=s==='w'?S.floors[+f].dw:S.floors[+f].df;arr[+i]=null;bgDirty=true}
- else if(a==='buy'){const s=SHOP.find(x=>x.k===k);S.gold-=s.cost;S.inv[k]+=s.q;SFX.coin()}
- else if(a==='sell'){S.inv.herb-=5;S.gold+=12;SFX.coin()}
+ else if(a==='buy'){const s=SHOP.find(x=>x.k===k);const got=invAdd(k,s.q,'buy');S.gold-=ECON.mat[k].buy*got;SFX.coin()}
+ else if(a==='sell'){const n=Math.min(5,S.inv[k]);S.inv[k]-=n;S.gold+=Math.round(n*ECON.mat[k].sell);if(S.led)S.led[k].lost+=0;SFX.coin()}
+ else if(a==='keep'){const[mk_,d]=k.split(':');S.keep[mk_]=clamp(S.keep[mk_]+ +d,0,capOf(mk_))}
+ else if(a==='auto'){S.autoSell=!S.autoSell}else if(a==='autob'){S.autoBuy=!S.autoBuy}
+ else if(a==='wh'){S.gold-=ECON.whCost(S.wh);S.wh++;toast('ขยายโกดังแล้ว');SFX.level()}
  else if(a==='sound'){S.sound=!S.sound}
  else if(a==='music'){S.music=!S.music;setMus()}
  else if(a==='reset'){if(armed!=='reset'){armed='reset';renderM();return}try{localStorage.removeItem(KEY)}catch(x){}S=null;load();setMode();setMus();$('#tut').classList.remove('on');M=null;$('#modal').hidden=true;paused=false;resize();openM('welcome');return}
