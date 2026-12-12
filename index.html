@@ -56,6 +56,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 <style>
 #stage{flex:1;position:relative;overflow:hidden;background:#0a070d}
 #cv{position:absolute;left:0;top:0;touch-action:none}
+#upd{position:fixed;z-index:11;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));border:2px solid var(--gold);border-radius:12px;background:var(--wine);color:#fff;font-weight:700;font-size:14px;padding:10px 14px;min-height:44px;box-shadow:0 6px 20px #000a;max-width:92%}
 #toast{position:fixed;z-index:10;left:50%;top:calc(76px + env(safe-area-inset-top));transform:translate(-50%,-20px);background:var(--bone);color:var(--ink);padding:7px 14px;border-radius:12px;font-weight:700;font-size:14px;max-width:88%;text-align:center;opacity:0;transition:.25s;pointer-events:none;box-shadow:0 4px 14px #0009;z-index:4}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #banner{position:absolute;left:50%;top:18%;transform:translate(-50%,0) scale(.9);text-align:center;pointer-events:none;opacity:0;transition:.4s;width:min(92%,420px);z-index:3}
@@ -387,7 +388,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='3.8';
+const SAVE_VER=4,GAME_VER='3.9';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -1348,10 +1349,11 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   h+=`<p class="hd">สมุนไพรใช้ทำอะไร</p>`+item(dot('#6fae4a'),'ทำเมนูราคาดี','สตูว์ (1) · ชาสมุนไพร (1) · พายเห็ด (2)')+item(dot('#6fae4a'),'ชงชาให้พนักงาน','ใช้ 2 กำ ฟื้นแรงเต็ม')+item(dot('#6fae4a'),'ขายส่วนเกิน','ตั้งจำนวนเก็บไว้ที่คลังวัตถุดิบ ส่วนเกินขายอัตโนมัติทุกเช้า');
   h+=`<p class="hd">อาหารและเครื่องดื่ม</p>`;Object.values(FOOD).forEach(r=>{if(r.lv<99)h+=item(dot('#4a2c1c'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='bar'?'บาร์':'เตา'} · ${r.p} ทอง ${needTxt(r.need)}`)});
   h+=`<p class="hd">งานโรงตีเหล็ก (ตีที่ทั่งเองจะได้เล่นมินิเกม)</p>`;Object.values(FORGE).forEach(r=>{h+=item(dot('#3d454e'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='smelter'?'เตาหลอม':'ทั่ง'} · ${r.p} ทอง ${needTxt(r.need)}`)});
-  h+=`<p class="hd">เซฟเกม (เวอร์ชัน ${GAME_VER})</p><p class="hint">เกมเซฟอัตโนมัติในเครื่องนี้ และสำรองไว้ทุกเช้า อัปเดตเกมแล้วเงิน เลเวล และร้านยังอยู่ครบ · ถ้าจะย้ายเครื่องหรือย้ายจากหน้าเว็บไปแอปบนหน้าจอโฮม ให้คัดลอกรหัสเซฟไปวางที่อีกที่</p>
+  h+=`<p class="hd">เซฟเกม (เวอร์ชัน ${GAME_VER})</p><p class="hint">เกมเซฟอัตโนมัติในเครื่องนี้ และสำรองไว้ทุกเช้า เวลามีอัปเดตจะมีปุ่มแดงขึ้นด้านบน แตะแล้วโหลดเวอร์ชันใหม่ได้เลย เงิน เลเวล และร้านยังอยู่ครบ <b style="display:inline">ไม่ต้องลบไอคอนบนหน้าจอโฮม (ลบแล้วเซฟจะหาย)</b> · ถ้าจะย้ายเครื่องหรือย้ายจากหน้าเว็บไปแอปบนหน้าจอโฮม ให้คัดลอกรหัสเซฟไปวางที่อีกที่</p>
   <textarea id="saveio" rows="3" placeholder="รหัสเซฟจะแสดงตรงนี้ หรือวางรหัสเซฟที่คัดลอกมา" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid #1d142433;padding:8px;background:#fff"></textarea>
   ${otherSaves().map(o=>`<button class="big alt" data-a="restore" data-k="${o.k}">กู้${o.n}: คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง</button>`).join('')}
   <div class="row" style="gap:8px;margin-top:6px"><button class="big alt" data-a="expsave" style="flex:1;margin:0">คัดลอกรหัสเซฟ</button><button class="big alt" data-a="impsave" style="flex:1;margin:0">โหลดเซฟ</button></div>`;
+  h+=`<button class="big alt" data-a="upd">ตรวจหาเวอร์ชันใหม่</button>`;
   h+=`<button class="big alt" data-a="sound">เสียงเอฟเฟกต์: ${S.sound?'เปิด':'ปิด'}</button><button class="big alt" data-a="music">เพลงประกอบ: ${S.music?'เปิด':'ปิด'}</button><button class="big" data-a="reset">${armed==='reset'?'แตะอีกครั้งเพื่อยืนยันเริ่มใหม่':'เริ่มเกมใหม่ (ลบเซฟ)'}</button>`}
  $('#mt').textContent=t;$('#mb').innerHTML=h}
 function openM(m){if(m!==M)MS={};M=m;armed='';paused=true;renderM();$('#modal').hidden=false;$('#mb').scrollTop=0}
@@ -1394,6 +1396,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='hup'){const e=HOME.find(x=>x.id===k),l=hv(k);S.gold-=eqCost(e.base,l);S.home[k]=l+1;bgDirty=true;SFX.level();toast('อัปเกรด'+e.n+'แล้ว')}
  else if(a==='outfit'){S.outfit=+k;bgDirty=true}
  else if(a==='restore'){if(armed!=='rs'+k){armed='rs'+k;toast('แตะอีกครั้งเพื่อยืนยันกู้เซฟ',3000);return}restoreSave(k);return}
+ else if(a==='upd'){checkUpdate(true);return}
  else if(a==='expsave'){const ta=$('#saveio');ta.value=exportCode();ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast('คัดลอกรหัสเซฟแล้ว'),()=>toast('เลือกข้อความแล้ว กดคัดลอกเองได้เลย'))}catch(x){}return}
  else if(a==='impsave'){const v=$('#saveio').value;if(!v.trim()){toast('วางรหัสเซฟในช่องก่อน');return}if(armed!=='imp'){armed='imp';toast('แตะ "โหลดเซฟ" อีกครั้งเพื่อยืนยัน เซฟปัจจุบันจะถูกแทนที่ (มีสำรองไว้)',3500);return}try{importCode(v);noSave=true;location.reload()}catch(x){toast('รหัสเซฟไม่ถูกต้อง');armed=''}return}
  else if(a==='bropen'){const b=BRANCH.find(x=>x.id===k);S.gold-=b.cost;S.br=S.br||{};S.br[k]={lvl:1,last:0};SFX.level();toast('เปิด'+b.n+'แล้ว! ผู้จัดการจะส่งรายได้มาทุกเช้า',3500)}
@@ -1416,6 +1419,11 @@ function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;musicTick();
 load();setMode();setMus();resize();hud();
 if(S.phase==='tutorial')openM('welcome');else if(S.phase==='day')openM('day');
 if(saveNote)setTimeout(()=>toast(saveNote,4500),600);save();
+/* update checker: compares the live page's GAME_VER with this one; no need to remove the home-screen icon */
+function checkUpdate(manual){if(!/^https?:/.test(location.protocol)){if(manual)toast('ตรวจอัปเดตได้เฉพาะตอนเปิดจากลิงก์เว็บ');return}
+ fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/GAME_VER='([^']+)'/);if(m&&m[1]!==GAME_VER)showUpd(m[1]);else if(manual)toast('เป็นเวอร์ชันล่าสุดแล้ว ('+GAME_VER+')')}).catch(()=>{if(manual)toast('ตรวจอัปเดตไม่ได้ ลองใหม่อีกครั้ง')})}
+function showUpd(v){let b=$('#upd');if(!b){b=document.createElement('button');b.id='upd';document.body.appendChild(b);b.onclick=()=>{save();backup();noSave=true;location.replace(location.pathname+'?u='+Date.now())}}b.textContent='มีเวอร์ชันใหม่ '+v+' · แตะเพื่ออัปเดต (เซฟอยู่ครบ)'}
+setTimeout(checkUpdate,3000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 if(document.fonts)document.fonts.load('15px Chonburi').then(()=>{bgDirty=true});
 window.__tf={open(m){openM(m)},cam(f){camT=camY=clamp(fTop(f)+(f==="R"?ROOFH:FH)/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=999},night(){M=null;$("#modal").hidden=true;paused=false;startNight()},bot(d){BOT=d==null?null:{delay:d,t:0,mg:0}},get agents(){return agents},get S(){return S},get P(){return P},get customers(){return customers},get orders(){return orders},get jobs(){return jobs},get MG(){return MG},get W(){return W},get dirt(){return dirt},get camY(){return camY},get viewH(){return viewH},tap,tapScreen,strike,endNight,targets,fTop};
 requestAnimationFrame(frame);
