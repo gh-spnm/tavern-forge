@@ -387,7 +387,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='3.6';
+const SAVE_VER=4,GAME_VER='3.7';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -398,6 +398,7 @@ function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===
 function readSave(key){try{const raw=localStorage.getItem(key);if(!raw)return{raw:null,d:null};const d=JSON.parse(raw);return{raw,d:d&&d.v===3?d:null}}catch(e){return{raw:localStorage.getItem(key),d:null}}}
 let saveNote='';
 function load(){let r=readSave(KEY);
+ if(!r.raw){const b=readSave(KEY+'.bak');if(b.d){r=b;saveNote='ไม่พบเซฟหลัก กู้คืนจากสำรองเมื่อเช้าล่าสุดแล้ว'}}
  if(!r.d&&r.raw){try{localStorage.setItem(KEY+'.broken',r.raw)}catch(e){}const b=readSave(KEY+'.bak');if(b.d){r=b;saveNote='เซฟหลักเสีย กู้คืนจากสำรองเมื่อเช้าล่าสุดแล้ว'}}
  S=Object.assign(fresh(),r.d||{});migrate();
  if(r.d&&S.ver&&S.ver!==GAME_VER)saveNote=saveNote||('อัปเดตเป็นเวอร์ชัน '+GAME_VER+' แล้ว เงิน เลเวล และร้านของคุณอยู่ครบ');S.ver=GAME_VER;
@@ -408,7 +409,10 @@ function load(){let r=readSave(KEY);
  buildWorld();const p=fp(0,.5,.2);P={id:0,role:'owner',x:p.x,y:p.y,floor:0};agents.push(P);S.staff.forEach(addAgent)}
 let noSave=false;
 function save(){if(noSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function backup(){try{localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(e){}}
+function backup(){try{const o=readSave(KEY+'.bak').d;if(o&&(o.night>S.night||o.level>S.level))localStorage.setItem(KEY+'.old',JSON.stringify(o));localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(e){}}
+/* saves found in this browser other than the one being played (backup, older game, broken) */
+function otherSaves(){const L=[];[['.bak','สำรองล่าสุด'],['.old','เกมเก่าที่เคยเล่น'],['.broken','เซฟที่อ่านไม่ได้']].forEach(([k,n])=>{let d=readSave(KEY+k).d;if(!d&&k==='.broken'){try{d=JSON.parse(localStorage.getItem(KEY+k))}catch(e){d=null}}if(d&&d.floors&&(d.night>S.night||d.level>S.level||d.gold>S.gold+200))L.push({k,n,night:d.night,level:d.level,gold:d.gold,floors:d.floors.length})});return L}
+function restoreSave(k){const raw=localStorage.getItem(KEY+k);if(!raw)return;try{localStorage.setItem(KEY+'.before-restore',JSON.stringify(S))}catch(e){}localStorage.setItem(KEY,raw);noSave=true;location.reload()}
 const exportCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function importCode(code){const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!d||d.v!==3||!Array.isArray(d.floors))throw new Error('bad');backup();localStorage.setItem(KEY,JSON.stringify(d))}
 const defSub=m=>Object.keys(SKN).filter(k=>k!==m.spec&&m.sk[k]>=4);
@@ -1248,7 +1252,8 @@ function corvinTips(){const L=[],pl=hv('perch');
  return L.slice(0,pl>=2?4:3)}
 function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='day'||M==='welcome';
  if(M==='welcome'){t='โรงเตี๊ยมอีกาแดง';
-  h=`<p style="text-align:center;margin:6px 4px">ข้าคือคอร์วิน อีกาเฝ้าร้านแห่งนี้ เจ้าของคนเก่าหายไปในหมอก ทิ้งตึกโรงเตี๊ยมไว้ให้เจ้า ชั้น 1 เป็นโถงอาหาร ชั้น 2 เป็นโรงตีเหล็ก บนดาดฟ้ามีเรือนกระจก ข้าจะสอนทีละขั้น</p>
+  otherSaves().forEach(o=>{h+=`<div class="note ok2"><b>พบเซฟเดิมในเครื่องนี้ (${o.n})</b><br>คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง · ${o.floors} ชั้น<button class="big" data-a="restore" data-k="${o.k}" style="margin-top:8px">กู้เซฟนี้กลับมาเล่นต่อ</button></div>`});
+  h+=`<p style="text-align:center;margin:6px 4px">ข้าคือคอร์วิน อีกาเฝ้าร้านแห่งนี้ เจ้าของคนเก่าหายไปในหมอก ทิ้งตึกโรงเตี๊ยมไว้ให้เจ้า ชั้น 1 เป็นโถงอาหาร ชั้น 2 เป็นโรงตีเหล็ก บนดาดฟ้ามีเรือนกระจก ข้าจะสอนทีละขั้น</p>
   <p class="hd">เลือกเจ้าของร้าน</p><div class="gsel"><button data-a="gender" data-k="m" aria-pressed="${S.owner==='m'}">${avatarSVG(Object.assign(ownerLook(),{g:'m',hs:'short'}),60,86)}ชาย</button><button data-a="gender" data-k="f" aria-pressed="${S.owner==='f'}">${avatarSVG(Object.assign(ownerLook(),{g:'f',hs:'long'}),60,86)}หญิง</button></div>
   <button class="big" data-a="tutStart">เริ่มบทเรียน</button><button class="big alt" data-a="tutSkip">ข้ามบทสอน เล่นเลย</button>`}
  else if(M==='day'){const s=S.lastSum;t=s?'รุ่งเช้า หลังคืนที่ '+s.night:'กลางวัน';
@@ -1345,6 +1350,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   h+=`<p class="hd">งานโรงตีเหล็ก (ตีที่ทั่งเองจะได้เล่นมินิเกม)</p>`;Object.values(FORGE).forEach(r=>{h+=item(dot('#3d454e'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='smelter'?'เตาหลอม':'ทั่ง'} · ${r.p} ทอง ${needTxt(r.need)}`)});
   h+=`<p class="hd">เซฟเกม (เวอร์ชัน ${GAME_VER})</p><p class="hint">เกมเซฟอัตโนมัติในเครื่องนี้ และสำรองไว้ทุกเช้า อัปเดตเกมแล้วเงิน เลเวล และร้านยังอยู่ครบ · ถ้าจะย้ายเครื่องหรือย้ายจากหน้าเว็บไปแอปบนหน้าจอโฮม ให้คัดลอกรหัสเซฟไปวางที่อีกที่</p>
   <textarea id="saveio" rows="3" placeholder="รหัสเซฟจะแสดงตรงนี้ หรือวางรหัสเซฟที่คัดลอกมา" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid #1d142433;padding:8px;background:#fff"></textarea>
+  ${otherSaves().map(o=>`<button class="big alt" data-a="restore" data-k="${o.k}">กู้${o.n}: คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง</button>`).join('')}
   <div class="row" style="gap:8px;margin-top:6px"><button class="big alt" data-a="expsave" style="flex:1;margin:0">คัดลอกรหัสเซฟ</button><button class="big alt" data-a="impsave" style="flex:1;margin:0">โหลดเซฟ</button></div>`;
   h+=`<button class="big alt" data-a="sound">เสียงเอฟเฟกต์: ${S.sound?'เปิด':'ปิด'}</button><button class="big alt" data-a="music">เพลงประกอบ: ${S.music?'เปิด':'ปิด'}</button><button class="big" data-a="reset">${armed==='reset'?'แตะอีกครั้งเพื่อยืนยันเริ่มใหม่':'เริ่มเกมใหม่ (ลบเซฟ)'}</button>`}
  $('#mt').textContent=t;$('#mb').innerHTML=h}
@@ -1387,6 +1393,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='dbuy'){const[f,id]=k.split(':'),d=DECOR.find(x=>x.id===id),fl=S.floors[+f],arr=d.slot==='w'?fl.dw:fl.df,i=arr.indexOf(null);if(i<0)return;arr[i]=id;S.gold-=d.cost;bgDirty=true;SFX.ding()}
  else if(a==='hup'){const e=HOME.find(x=>x.id===k),l=hv(k);S.gold-=eqCost(e.base,l);S.home[k]=l+1;bgDirty=true;SFX.level();toast('อัปเกรด'+e.n+'แล้ว')}
  else if(a==='outfit'){S.outfit=+k;bgDirty=true}
+ else if(a==='restore'){if(armed!=='rs'+k){armed='rs'+k;toast('แตะอีกครั้งเพื่อยืนยันกู้เซฟ',3000);return}restoreSave(k);return}
  else if(a==='expsave'){const ta=$('#saveio');ta.value=exportCode();ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast('คัดลอกรหัสเซฟแล้ว'),()=>toast('เลือกข้อความแล้ว กดคัดลอกเองได้เลย'))}catch(x){}return}
  else if(a==='impsave'){const v=$('#saveio').value;if(!v.trim()){toast('วางรหัสเซฟในช่องก่อน');return}if(armed!=='imp'){armed='imp';toast('แตะ "โหลดเซฟ" อีกครั้งเพื่อยืนยัน เซฟปัจจุบันจะถูกแทนที่ (มีสำรองไว้)',3500);return}try{importCode(v);noSave=true;location.reload()}catch(x){toast('รหัสเซฟไม่ถูกต้อง');armed=''}return}
  else if(a==='bropen'){const b=BRANCH.find(x=>x.id===k);S.gold-=b.cost;S.br=S.br||{};S.br[k]={lvl:1,last:0};SFX.level();toast('เปิด'+b.n+'แล้ว! ผู้จัดการจะส่งรายได้มาทุกเช้า',3500)}
