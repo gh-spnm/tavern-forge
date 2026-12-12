@@ -66,7 +66,7 @@ async def main():
         if gt>420:V.add('NIGHT TOO LONG phase='+await ev("__tf.S.phase")+' cust='+await ev("JSON.stringify(__tf.customers.map(c=>c.kind+':'+c.st))")+' MG='+str(await ev("!!__tf.MG")));break
       d=await ev("__tf.S.lastSum")
       info={k:d[k] for k in ['night','income','goal','served','angry','stars']} if d else None
-      print(f"N{n+1} {gt}s",info,'gold',await ev("__tf.S.gold"),'lv',await ev("__tf.S.level"),'fl',await ev("__tf.S.floors.length"),'staff',await ev("__tf.S.staff.length"),'day:',lg,flush=True)
+      print(f"N{n+1} {gt}s",info,'gold',await ev("__tf.S.gold"),'lv',await ev("__tf.S.level"),'rep',await ev("Math.round(__tf.S.rep)"),'fl',await ev("__tf.S.floors.length"),'staff',await ev("__tf.S.staff.length"),'day:',lg,flush=True)
       if d: print('   fest',d.get('fest'),'mis',d.get('mis'),'br',d.get('brInc'),'inv',await ev("JSON.stringify(__tf.S.inv)"),flush=True)
       for v in V: print('   !!',v,flush=True)
       if errs: print('   ERRS',errs[:5],flush=True);errs.clear()
