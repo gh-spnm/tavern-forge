@@ -387,7 +387,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='3.7';
+const SAVE_VER=4,GAME_VER='3.8';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -533,7 +533,7 @@ function candidates(a){const L=[],add=(f,x,y,pri,sk,make,urg)=>L.push({f,x,y,pri
  W.st.forEach(s=>{const fl=S.floors[s.f];
   if(s.k==='cauldron'&&fl.stock<stockMax(fl)&&S.inv.herb>=2)add(s.f,s.x,s.y,fl.stock<2?2.2:1,'herb',()=>tBrew(a,s));
   if(s.k==='boiler'&&fl.heat<80)add(s.f,s.x,s.y,fl.heat<30?2.2:.7,'clean',()=>tStoke(a,s),fl.heat<10);
-  if(s.k==='stage'){const se=W.seats.filter(x=>x.f===s.f),sat=se.filter(x=>x.c&&x.c.st==='waitShow');if(sat.length&&(sat.length>=Math.ceil(se.length/2)||sat.some(x=>x.c.pat<.45)))add(s.f,s.x,s.y,2.4,'svc',()=>tPerform(a,s),sat.some(x=>x.c.pat<.3))}});
+  if(s.k==='stage'){const se=W.seats.filter(x=>x.f===s.f),sat=se.filter(x=>x.c&&x.c.st==='waitShow');if(sat.length&&(sat.length>=Math.ceil(se.length/2)||sat.some(x=>x.c.pat<.75)||S.phase==='closing'))add(s.f,s.x,s.y,2.4,'svc',()=>tPerform(a,s),sat.some(x=>x.c.pat<.35))}});
  W.dummies.forEach(d=>{if(d.broken&&!d.c)add(d.f,d.x,d.y,1.6,'smith',()=>tFix(a,d))});
  W.tubs.forEach(t=>{if(t.dirty&&!t.c)add(t.f,t.x,t.y,1.5,'clean',()=>tDrain(a,t))});
  if(S.inv.ore>=2&&S.inv.ingot<Math.min(capOf('ingot'),S.keep.ingot+2))W.st.filter(s=>s.k==='smelter').forEach(s=>add(s.f,s.x,s.y,.6,'smith',()=>tSmelt(a,s)));
