@@ -212,13 +212,13 @@ const EV={moon:{n:'คืนจันทร์เต็มดวง',d:'ลู�
  ghost:{n:'วิญญาณป่วนร้าน',d:'ผีลอยไปมาทำพื้นสกปรก เจ้าของร้านต้องแตะเพื่อไล่'},rats:{n:'หนูบุกครัว',d:'หนูแอบกินสมุนไพร แตะเพื่อไล่ หรือให้พนักงานจัดการ'}};
 const QUEST=['ล่าหมาป่าในป่าหมอก','กวาดล้างสุสานร้าง','ตามล่าแม่มดหนองน้ำ','คุ้มกันกองคาราวาน','สำรวจเหมืองต้องสาป','ปราบโครงกระดูกในหอระฆัง'];
 const ROOMS={
- hall:{n:'โถงโรงเตี๊ยม',s:'โถง',c:'#e07a5a',act:'รับออเดอร์ ปรุงที่เตาหรือบาร์ เสิร์ฟ เก็บเงิน',d:'Lv2 โต๊ะ 3 ตัว · Lv3 โต๊ะ 4 ตัวและเตาที่ 2',cost:420,lv:1,up:[0,260,520]},
- forge:{n:'โรงตีเหล็ก',s:'ตีเหล็ก',c:'#8fa3b8',act:'รับงาน ตีเหล็กที่ทั่ง (มีมินิเกม) หลอมแร่ ส่งของ',d:'Lv2 ทั่งที่ 2 · Lv3 ชั้นวางของใหญ่ขึ้น',cost:520,lv:1,up:[0,300,600]},
- inn:{n:'ห้องพักนักรบ',s:'ห้องพัก',c:'#a98cff',act:'ลูกค้าที่กินอิ่มขอค้างคืน พาเข้าห้อง เก็บค่าห้องตอนเช้า ปูเตียงใหม่',d:'Lv1 2 เตียง · Lv2 3 เตียง · Lv3 4 เตียง',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าห้อง +20%'],cost:300,lv:2,up:[0,220,440]},
- alch:{n:'ห้องปรุงยา',s:'ปรุงยา',c:'#5fbf7a',act:'ปรุงยาจากสมุนไพรเก็บไว้บนชั้นวางล่วงหน้า ลูกค้ามาซื้อไปได้ทันที',d:'ชั้นวางยา 6 / 8 / 10 ขวด ราคาสูงขึ้นทุกเลเวล',adj:['R','อยู่ชั้นบนสุดใต้เรือนกระจก ปรุงได้ +1 ขวด'],cost:380,lv:3,up:[0,240,480]},
- train:{n:'ลานฝึกนักรบ',s:'ลานฝึก',c:'#c9a24a',act:'นักรบเช่าหุ่นฝึก ฝึกเสร็จจ่ายเงิน หุ่นพังต้องซ่อม และฝึกทักษะพนักงานถูกลง 30%',d:'หุ่นฝึก 2 / 3 / 4 ตัว',adj:['bath','อยู่ติดโรงอาบน้ำ ฝึกเสร็จแล้วชอบไปแช่น้ำต่อ'],cost:450,lv:4,up:[0,280,560]},
- bath:{n:'โรงอาบน้ำร้อน',s:'อาบน้ำ',c:'#6fc3d9',act:'เติมไฟหม้อต้มให้น้ำร้อนตลอด ลูกค้าแช่น้ำแล้วจ่าย อ่างใช้แล้วต้องล้าง',d:'อ่าง 2 / 3 / 4 อ่าง',adj:['train','อยู่ติดลานฝึก ค่าแช่น้ำ +20%'],cost:520,lv:5,up:[0,300,600]},
- stage:{n:'เวทีกวีพิณ',s:'เวที',c:'#e07a8e',act:'ผู้ชมนั่งรอ เริ่มแสดงแล้วทุกคนจ่ายค่าตั๋วพร้อมกัน และลูกค้าทั้งตึกอารมณ์ดีขึ้น',d:'ที่นั่ง 3 / 5 / 7 ที่',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าตั๋ว +30%'],cost:600,lv:6,up:[0,340,680]}};
+ hall:{n:'โถงโรงเตี๊ยม',s:'โถง',c:'#e07a5a',act:'รับออเดอร์ ปรุงที่เตาหรือบาร์ เสิร์ฟ เก็บเงิน',d:'Lv2 โต๊ะ 3 ตัว · Lv3 โต๊ะ 4 ตัวและเตาที่ 2',cost:840,lv:1,up:[0,1300,2600]},
+ forge:{n:'โรงตีเหล็ก',s:'ตีเหล็ก',c:'#8fa3b8',act:'รับงาน ตีเหล็กที่ทั่ง (มีมินิเกม) หลอมแร่ ส่งของ',d:'Lv2 ทั่งที่ 2 · Lv3 ชั้นวางของใหญ่ขึ้น',cost:1040,lv:1,up:[0,1500,3000]},
+ inn:{n:'ห้องพักนักรบ',s:'ห้องพัก',c:'#a98cff',act:'ลูกค้าที่กินอิ่มขอค้างคืน พาเข้าห้อง เก็บค่าห้องตอนเช้า ปูเตียงใหม่',d:'Lv1 2 เตียง · Lv2 3 เตียง · Lv3 4 เตียง',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าห้อง +20%'],cost:600,lv:2,up:[0,1100,2200]},
+ alch:{n:'ห้องปรุงยา',s:'ปรุงยา',c:'#5fbf7a',act:'ปรุงยาจากสมุนไพรเก็บไว้บนชั้นวางล่วงหน้า ลูกค้ามาซื้อไปได้ทันที',d:'ชั้นวางยา 6 / 8 / 10 ขวด ราคาสูงขึ้นทุกเลเวล',adj:['R','อยู่ชั้นบนสุดใต้เรือนกระจก ปรุงได้ +1 ขวด'],cost:760,lv:3,up:[0,1200,2400]},
+ train:{n:'ลานฝึกนักรบ',s:'ลานฝึก',c:'#c9a24a',act:'นักรบเช่าหุ่นฝึก ฝึกเสร็จจ่ายเงิน หุ่นพังต้องซ่อม และฝึกทักษะพนักงานถูกลง 30%',d:'หุ่นฝึก 2 / 3 / 4 ตัว',adj:['bath','อยู่ติดโรงอาบน้ำ ฝึกเสร็จแล้วชอบไปแช่น้ำต่อ'],cost:900,lv:4,up:[0,1400,2800]},
+ bath:{n:'โรงอาบน้ำร้อน',s:'อาบน้ำ',c:'#6fc3d9',act:'เติมไฟหม้อต้มให้น้ำร้อนตลอด ลูกค้าแช่น้ำแล้วจ่าย อ่างใช้แล้วต้องล้าง',d:'อ่าง 2 / 3 / 4 อ่าง',adj:['train','อยู่ติดลานฝึก ค่าแช่น้ำ +20%'],cost:1040,lv:5,up:[0,1500,3000]},
+ stage:{n:'เวทีกวีพิณ',s:'เวที',c:'#e07a8e',act:'ผู้ชมนั่งรอ เริ่มแสดงแล้วทุกคนจ่ายค่าตั๋วพร้อมกัน และลูกค้าทั้งตึกอารมณ์ดีขึ้น',d:'ที่นั่ง 3 / 5 / 7 ที่',adj:['hall','อยู่ติดโถงโรงเตี๊ยม ค่าตั๋ว +30%'],cost:1200,lv:6,up:[0,1700,3400]}};
 const DECOR=[
  {id:'paint',n:'ภาพวาดมังกร',slot:'w',cost:160,cz:2,pr:8,lv:2},{id:'banner',n:'ธงกิลด์อีกาแดง',slot:'w',cost:140,cz:1,pr:7,lv:2},
  {id:'lantern',n:'โคมเหล็กดัด',slot:'w',cost:70,cz:5,pr:1,lv:1},{id:'skull',n:'หัวกะโหลกมังกร',slot:'w',cost:480,cz:3,pr:16,lv:5},
@@ -230,7 +230,7 @@ const ECON={
  mat:{herb:{n:'สมุนไพร',buy:5,sell:3,cap:20,keep:10,src:'แปลงดาดฟ้า (แปลงละ 2 กำ ทุก 22 วินาที) · ร้านค้า · เควสต์',use:'สตูว์ (1) · ชา (1) · พาย (2) · ปรุงยา (2) · ชงชาพนักงาน (2)'},
       ore:{n:'แร่เหล็ก',buy:6,sell:3,cap:12,keep:6,src:'ร้านค้า · รางวัลเควสต์',use:'หลอมที่เตาหลอม: แร่ 2 ก้อนได้แท่งเหล็ก 1 แท่ง'},
       ingot:{n:'แท่งเหล็ก',buy:26,sell:14,cap:8,keep:4,src:'หลอมแร่ · งานหลอมของลูกค้า (โอกาส 50%) · ร้านค้า · เควสต์',use:'ซ่อมเกราะ (1) · อัปเกรดอาวุธ (1) · ตีเกราะชุดใหม่ (2)'}},
- whCost:l=>150*l, whMul:l=>1+.5*(l-1), whMax:5,
+ whCost:l=>300*l, whMul:l=>1+.5*(l-1), whMax:5,
  herbYield:2, herbGrow:22, smeltBonus:.5,
  price:{inn:60,potion:40,train:35,bath:24,bathHot:1.25,show:28}, lvStep:.25,
  bathAfterTrain:{adj:.5,far:.25}
@@ -302,7 +302,7 @@ const EQUIP={
        {id:'boiler',n:'หม้อต้มทองแดง',fx:'น้ำร้อนอยู่นานขึ้น +15% ต่อขั้น',base:130}],
  stage:[{id:'lute',n:'เครื่องดนตรี',fx:'ค่าตั๋ว +10% ต่อขั้น',base:180},
         {id:'seat',n:'เบาะที่นั่ง',fx:'ผู้ชมรอได้นานขึ้น +10% ต่อขั้น',base:120}]};
-const EQMAX=5,eqCost=(b,l)=>Math.round(b*Math.pow(1.7,l-1));
+const EQMAX=5,eqCost=(b,l)=>Math.round(b*4*Math.pow(1.8,l-1)/10)*10;
 const eqF=(f,id)=>f==null||f<0||!S.floors[f]?1:((S.floors[f].eq||{})[id]||1);
 const eqT=(type,id)=>eqF(S.floors.findIndex(x=>x.type===type),id);
 const eqG=id=>(S.eqG||{})[id]||1;
@@ -324,7 +324,7 @@ const canMake=n=>Object.entries(n).every(([k,v])=>S.inv[k]>=v),payN=n=>{for(cons
 const needTxt=n=>Object.entries(n).map(([k,v])=>INVN[k]+' ×'+v).join(' ');
 const night=()=>S.phase==='night'||S.phase==='closing';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const goalOf=n=>Math.round((90+35*n)*(.6+.18*S.floors.filter(f=>f.type!=='inn').length+.13*S.staff.length)*(1+Math.max(0,S.floors.length-2)*.06));
+const goalOf=n=>Math.round((90+35*n)*(.6+.18*S.floors.filter(f=>f.type!=='inn').length+.13*S.staff.length)*(1+Math.max(0,S.floors.length-2)*.15)*(1+.08*S.floors.reduce((a,f)=>a+f.lvl-1,0)));
 const rentOf=()=>Math.round((1-.05*(hv('desk')-1))*(6+S.level*4+S.floors.length*12+S.floors.reduce((a,f)=>a+(f.lvl-1)*8+Object.values(f.eq||{}).reduce((x,l)=>x+(l-1)*2,0),0)));
 const wageOf=m=>Math.round((8+Object.values(m.sk).reduce((a,b)=>a+b,0)*1.2)*(STR[m.trait].wage||1));
 const floorName=f=>f==='R'?'ดาดฟ้า':(f+1)+'F '+ROOMS[S.floors[f].type].n;
@@ -388,7 +388,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='3.9';
+const SAVE_VER=4,GAME_VER='4.0';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -526,7 +526,7 @@ function candidates(a){const L=[],add=(f,x,y,pri,sk,make,urg)=>L.push({f,x,y,pri
  orders.forEach(o=>{if(o.status==='ready')add(o.f,o.c.x,o.c.y,3,'svc',()=>tDeliver(a,o),o.c.pat<.35);if(o.status==='queued')add(o.f,o.c.x,o.c.y,2,'cook',()=>cookAny(a,o))});
  customers.forEach(c=>{const u=c.pat<.35;if(c.st==='waitOrder')add(c.floor,c.x,c.y,2.5,'svc',()=>tTakeOrder(a,c),u);if(c.st==='waitTake')add(c.floor,c.x,c.y,2.5,'smith',()=>tTakeJob(a,c),u);if(c.st==='waitIn')add(c.floor,c.x,c.y,2.4,'svc',()=>tCheckin(a,c),u)});
  jobs.forEach(j=>{if(j.status==='ready')add(j.f,j.c.x,j.c.y,3,'smith',()=>tDeliverJob(a,j));if(j.status==='queued')add(j.f,j.c.x,j.c.y,2,'smith',()=>forgeOne(a,j))});
- W.tables.forEach(t=>{if(t.coins>0)add(t.f,t.x,t.y,1.6,'svc',()=>tBus(a,t,true,false));if(t.dirty&&!t.cust&&!t.coins)add(t.f,t.x,t.y,1.5,'clean',()=>tBus(a,t,false,true))});
+ W.tables.forEach(t=>{if(t.coins>0)add(t.f,t.x,t.y,1.6,'svc',()=>tBus(a,t,true,false));if(t.dirty&&!t.cust&&!t.coins)add(t.f,t.x,t.y,1.5,'clean',()=>tBus(a,t,false,true));if(t.dirty&&!t.cust&&!t.coins)add(t.f,t.x,t.y,1.3,'svc',()=>tBus(a,t,false,true))});
  dirt.forEach(d=>add(d.f,d.x,d.y,1.2,'clean',()=>tSweep(a,d)));rats.forEach(r=>add(r.f,r.x,r.y,2,'clean',()=>tShoo(a,r),true));
  W.beds.forEach(b=>{if(b.dirty&&!b.guest)add(b.f,fp(b.f,b.u0,.5).x,fp(b.f,b.u0,.5).y,1.1,'clean',()=>tMakeBed(a,b))});
  W.plots.forEach(p=>{if(p.on&&p.d.st==='ready'&&S.inv.herb<capOf('herb'))add('R',p.x,p.y,1.4,'herb',()=>tHarvest(a,p));if(p.on&&p.d.st==='dry')add('R',p.x,p.y,.9,'herb',()=>tWater(a,p))});
@@ -640,20 +640,28 @@ const covers=k=>S.staff.some(m=>m.duty===k||(m.sub||[]).includes(k));
 const capNow=()=>Math.min(W.tables.length+W.fq.length+W.aq.length+W.dummies.length+W.tubs.length+W.seats.length,2+S.staff.length);
 const forgeShare=()=>covers('smith')?.42:.25;
 function spawnGap(){return Math.max(6,18-S.staff.length*2.2-S.rep*.03-S.level*.25-Math.max(0,S.floors.length-2)*.5)*(S.event==='moon'?.75:1)/up(eqG('sign'),.05)*rnd(.8,1.2)}
-function spawn(){
- if(customers.filter(c=>c.st!=='leave'&&c.kind!=='guest').length>=capNow())return;
- const ft=W.tables.filter(t=>!t.cust&&!t.dirty&&!t.coins),fq=W.fq.filter(q=>!q.c);
- const busy=new Set(customers.map(c=>c.reg&&c.reg.id)),onQ=new Set(S.quests.map(q=>q.rid));
+/* ===== DEMAND: every floor has its own stream of customers ===== */
+const DEMAND={hall:{gap:12,skill:['svc','cook']},forge:{gap:20,skill:['smith']},inn:{gap:35,skill:['svc','clean']},alch:{gap:26,skill:['herb','svc']},
+ train:{gap:26,skill:['smith']},bath:{gap:28,skill:['clean']},stage:{gap:20,skill:['svc']},uncovered:2,lvBoost:.2};
+const floorCovered=f=>{const sk=DEMAND[S.floors[f].type].skill;return S.staff.some(m=>(m.assign==='auto'||m.assign.includes(f))&&(sk.includes(m.duty)||m.sub.some(x=>sk.includes(x))))};
+function floorGap(f){const fl=S.floors[f],D=DEMAND[fl.type],fz=S.fest;let g=D.gap/up(fl.lvl,DEMAND.lvBoost)/(.7+S.rep/200)/(1+S.level*.02)/up(eqG('sign'),.05);
+ if(!floorCovered(f))g*=DEMAND.uncovered;if(S.event==='moon')g*=.75;if(fz==='harvest'&&fl.type==='hall')g/=1.5;if(fz==='tourney'&&(fl.type==='forge'||fl.type==='train'))g/=2;
+ return Math.max(4,g)*rnd(.8,1.2)}
+let FT={};
+function pickCust(){const busy=new Set(customers.map(c=>c.reg&&c.reg.id)),onQ=new Set(S.quests.map(q=>q.rid));
  const regs=S.regulars.filter(r=>!busy.has(r.id)&&!onQ.has(r.id)),reg=regs.length&&Math.random()<.3?pick(regs):null;
- const cls=reg?CLS[reg.cls]:pick(CLS),fo=cls.food.filter(r=>FOOD[r].lv<=S.level),go=cls.forge.filter(r=>FORGE[r].lv<=S.level);
- const aq=W.aq.filter(q=>!q.c),dm=W.dummies.filter(d=>!d.c&&!d.broken),tb=W.tubs.filter(t=>!t.c&&!t.dirty&&S.floors[t.f].heat>15),se=W.seats.filter(x=>!x.c);
- const fz=S.fest,opts=[];if(ft.length&&fo.length)opts.push(['food',fz==='harvest'?1.5:1,ft]);if(fq.length&&go.length)opts.push(['forge',forgeShare()*1.6*(fz==='tourney'?2:1),fq]);
- if(aq.length)opts.push(['potion',covers('herb')||covers('svc')?.5:.35,aq]);if(dm.length)opts.push(['train',.45*(fz==='tourney'?2:1),dm]);if(tb.length)opts.push(['bath',.3,tb]);if(se.length)opts.push(['show',.55,se]);
- if(!opts.length)return;let rr=Math.random()*opts.reduce((a,o)=>a+o[1],0),op=opts[0];for(const o of opts){if((rr-=o[1])<=0){op=o;break}}
- const kind=op[0];const trait=Math.random()<.35?pick(Object.keys(CT)):null;
- let want=kind==='food'?pick(fo):kind==='forge'?pick(go):kind;if(trait==='drunk'&&kind==='food')want='ale';
- const g=reg?reg.g:(Math.random()<.5?'m':'f');
- const c=spawnCustom(kind,want,cls,g,pick(op[2]),{trait,reg,vet:Math.random()<Math.min(.45,.03+prest()*.012)});
+ const cls=reg?CLS[reg.cls]:pick(CLS),g=reg?reg.g:(Math.random()<.5?'m':'f');return{reg,cls,g,trait:Math.random()<.35?pick(Object.keys(CT)):null,vet:Math.random()<Math.min(.45,.03+prest()*.012)}}
+function spawnAt(f){const ty=S.floors[f].type,P_=pickCust(),{reg,cls,g,trait}=P_;
+ if(ty==='inn'){if(!innFloors().includes(f))return;const rp=fp(f,rnd(.4,.6),.12),c={id:++uid,cls,kind:'guest',want:'bed',g,look:custLook(cls,g,reg?reg.hair:pick(HAIR)),x:DOORX+rnd(-20,20),y:streetY(),floor:0,pat:1,patMax:60*up(eqF(f,'linen'),.05),st:'toInn',tf:f,tx:rp.x,ty:rp.y,wantBed:f,reg,trait:null,vet:P_.vet};customers.push(c);return}
+ let kind,slots,want;
+ if(ty==='hall'){const fo=cls.food.filter(r=>FOOD[r].lv<=S.level);slots=W.tables.filter(t=>t.f===f&&!t.cust&&!t.dirty&&!t.coins);if(!fo.length)return;kind='food';want=trait==='drunk'?'ale':pick(fo)}
+ else if(ty==='forge'){const go=cls.forge.filter(r=>FORGE[r].lv<=S.level);slots=W.fq.filter(q=>q.f===f&&!q.c);if(!go.length)return;kind='forge';want=pick(go)}
+ else if(ty==='alch'){slots=W.aq.filter(q=>q.f===f&&!q.c);kind='potion'}
+ else if(ty==='train'){slots=W.dummies.filter(d=>d.f===f&&!d.c&&!d.broken);kind='train'}
+ else if(ty==='bath'){slots=S.floors[f].heat>15?W.tubs.filter(t=>t.f===f&&!t.c&&!t.dirty):[];kind='bath'}
+ else if(ty==='stage'){slots=W.seats.filter(x=>x.f===f&&!x.c);kind='show'}
+ if(!slots||!slots.length)return;want=want||kind;
+ const c=spawnCustom(kind,want,cls,g,pick(slots),{trait,reg,vet:P_.vet});
  if(reg)c.look=custLook(cls,g,reg.hair);c.patMax*=(c.vet?.85:1)*(trait==='impatient'?.7:1)*(kind==='food'?up(eqF(c.tf,'table'),.06):kind==='show'?up(eqF(c.tf,'seat'),.1):1)}
 function spawnVamp(){const ft=W.tables.filter(t=>!t.cust&&!t.dirty&&!t.coins);if(!ft.length)return false;
  const g=Math.random()<.5?'m':'f',c=spawnCustom('food','wine',VAMP,g,pick(ft),{vamp:true});c.look=custLook(VAMP,g,'#0d0a10');c.patMax=75;
@@ -705,7 +713,7 @@ function spawnGhost(){const f=pick(S.floors.map((_,i)=>i)),p=fp(f,rnd(.2,.8),rnd
 function spawnRat(){const f=S.floors.findIndex(x=>x.type==='hall'),p=fp(f,rnd(.05,.5),rnd(.6,.95));rats.push({id:++uid,r:1,f,x:p.x,y:p.y,tx:0,ty:0,eatT:rnd(6,10)});ratsN++}
 
 const evRoll=n=>n>=2&&Math.random()<.4?pick(Object.keys(EV).filter(k=>k!=='vamp'||S.level>=2)):null;
-function startNight(){S.phase='night';nightT=0;closeT=0;st=newStats();combo=0;spawnT=3;ghostN=0;ratsN=0;vampDone=false;ghosts=[];rats=[];
+function startNight(){FT={};S.phase='night';nightT=0;closeT=0;st=newStats();combo=0;spawnT=3;ghostN=0;ratsN=0;vampDone=false;ghosts=[];rats=[];
  if(!S.week||S.week.no!==wkNo(S.night))newWeek();
  const F=FEST[dm(S.night)];S.fest=F?F.id:null;
  S.event=F?(F.id==='blood'?'moon':F.id==='mist'?'ghost':null):S.nextEv&&S.nextEv.n===S.night?S.nextEv.e:evRoll(S.night);S.nextEv=null;
@@ -735,7 +743,7 @@ function reward(){const r=Math.random();
  if(r<.82){const g=40+S.night*8;S.gold+=g;return'ทองค่าคุ้มครอง '+g}S.rep=clamp(S.rep+6,0,100);return'ชื่อเสียงร้าน +6'}
 
 function update(dt){
- if(S.phase==='night'){nightT+=dt;spawnT-=dt;if(spawnT<=0){spawn();spawnT=spawnGap()}
+ if(S.phase==='night'){nightT+=dt;S.floors.forEach((fl,f)=>{FT[f]=(FT[f]==null?rnd(1,5):FT[f])-dt;if(FT[f]<=0){FT[f]=floorGap(f);spawnAt(f)}});
   if(S.event==='vamp'&&!vampDone&&nightT>40)vampDone=spawnVamp();
   if(S.event==='ghost'&&ghostN<2&&nightT>100)spawnGhost();
   if(S.event==='rats'&&ratsN<5&&nightT>90){spawnRat();spawnRat()}
@@ -1290,7 +1298,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
    else h+=`<div class="note">ตึกครบ ${S.floors.length} ชั้นแล้ว ทุกห้องมีครบ</div>`}
   else{
    S.floors.forEach((fl,f)=>{const r=ROOMS[fl.type],max=fl.lvl>=3,c=max?0:r.up[fl.lvl];h+=item(dot(r.c),(f+1)+'F '+r.n+' Lv'+fl.lvl,max?'อัปเกรดสูงสุดแล้ว':r.d,max?'':btn('upF',f,c+' ทอง',day&&G_>=c))});
-  const rc=S.roof.lvl>=5?0:60+S.roof.lvl*40;h+=item(dot('#7fc46a'),'เรือนกระจกดาดฟ้า Lv'+S.roof.lvl,'แปลงสมุนไพร '+(1+S.roof.lvl)+'/6',S.roof.lvl>=5?'':btn('upR',0,rc+' ทอง',day&&G_>=rc))}}
+  const rc=S.roof.lvl>=5?0:150+S.roof.lvl*100;h+=item(dot('#7fc46a'),'เรือนกระจกดาดฟ้า Lv'+S.roof.lvl,'แปลงสมุนไพร '+(1+S.roof.lvl)+'/6',S.roof.lvl>=5?'':btn('upR',0,rc+' ทอง',day&&G_>=rc))}}
  else if(M==='decor'){t='อุปกรณ์และตกแต่ง';const sel=MS.ef==null?'G':MS.ef,day=S.phase==='day';
   h+=`<div class="seg fil">${['G',...S.floors.map((_,f)=>f)].map(f=>`<button data-a="ef" data-k="${f}" aria-pressed="${String(sel)===String(f)}">${f==='G'?'ทั้งร้าน':fLabel(f)+' '+ROOMS[S.floors[f].type].s}</button>`).join('')}</div>`;
   h+=`<p class="hint">${day?'อัปเกรดอุปกรณ์เพื่อเพิ่มยอดขาย ทุกขั้นเห็นผลทันทีและหน้าตาของในร้านดีขึ้น':'อัปเกรดได้เฉพาะกลางวัน'} · ค่าดูแลตึกเพิ่มขั้นละ 2 ทองต่อคืน</p>`;
@@ -1387,7 +1395,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='reroll'){S.gold-=10;genCands()}
  else if(a==='build'){const r=ROOMS[k];S.gold-=r.cost;S.floors.push({type:k,lvl:1,dw:[null,null],df:[null,null]});buildWorld();resize();toast('สร้าง'+r.n+'ที่ชั้น '+S.floors.length+' แล้ว!');SFX.level();const f=S.floors.length-1;camT=clamp(fTop(f)+FH/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=4}
  else if(a==='upF'){const fl=S.floors[+k];S.gold-=ROOMS[fl.type].up[fl.lvl];fl.lvl++;buildWorld();toast('อัปเกรดเป็น Lv'+fl.lvl+' แล้ว');SFX.level()}
- else if(a==='upR'){S.gold-=60+S.roof.lvl*40;S.roof.lvl++;buildWorld();toast('เปิดแปลงสมุนไพรเพิ่มแล้ว');SFX.level()}
+ else if(a==='upR'){S.gold-=150+S.roof.lvl*100;S.roof.lvl++;buildWorld();toast('เปิดแปลงสมุนไพรเพิ่มแล้ว');SFX.level()}
  else if(a==='dsel'){MS.decor=MS.decor===k?null:k}
  else if(a==='dput'){const d=DECOR.find(x=>x.id===MS.decor),fl=S.floors[+k],arr=d.slot==='w'?fl.dw:fl.df,i=arr.indexOf(null);if(i<0)return;arr[i]=d.id;S.gold-=d.cost;MS.decor=null;bgDirty=true;toast('วาง'+d.n+'ที่ชั้น '+(+k+1)+' แล้ว');SFX.ding()}
  else if(a==='ef'){MS.ef=k==='G'?'G':+k}
