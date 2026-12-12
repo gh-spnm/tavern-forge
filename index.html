@@ -152,7 +152,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .rb{display:flex;justify-content:flex-end;margin-top:4px}
 .corvin{display:flex;gap:10px;background:#2c1f33;color:var(--bone);border-radius:14px;padding:10px 12px;margin:4px 0 8px}.corvin b{color:var(--gold);font-family:Chonburi,serif;font-weight:400}.corvin p{margin:4px 0 0;font-size:13.5px;line-height:1.45}
 .rcard.hi{outline:3px solid var(--gold)}.gsel button small{font-size:11.5px;font-weight:700}.gsel button:disabled{opacity:.45}
-.ledger{display:flex;align-items:flex-end;gap:3px;height:110px;padding:6px 4px 16px;background:#1d14240d;border-radius:10px;margin:6px 0}.ledger div{flex:1;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:1px}.ledger i{display:block;width:45%;border-radius:2px 2px 0 0}.ledger i.in{background:#c9a24a}.ledger i.ex{background:#a3283c}.ledger span{position:absolute;bottom:-14px;font-size:9px;color:#5e4656}
+.ledger{display:flex;justify-content:center;align-items:flex-end;gap:3px;height:110px;padding:6px 4px 16px;background:#1d14240d;border-radius:10px;margin:6px 0}.ledger div{flex:1;max-width:30px;height:100%;position:relative;display:flex;align-items:flex-end;justify-content:center;gap:1px}.ledger i{display:block;width:45%;border-radius:2px 2px 0 0}.ledger i.in{background:#c9a24a}.ledger i.ex{background:#a3283c}.ledger span{position:absolute;bottom:-14px;font-size:9px;color:#5e4656}
 .pips{margin-left:auto;display:flex;gap:3px}.pips i{width:12px;height:12px;border-radius:3px;background:#1d14241f;display:block}.pips i.on{background:var(--gold);box-shadow:inset 0 -2px 0 #8a6a2e}
 .rb{align-items:center;gap:8px}.lvtx{margin-right:auto;font-size:12.5px;color:#5e4656}
 .note.ok2{background:#5a9e4b22;border:1px solid #5a9e4b66}
@@ -323,7 +323,7 @@ const canMake=n=>Object.entries(n).every(([k,v])=>S.inv[k]>=v),payN=n=>{for(cons
 const needTxt=n=>Object.entries(n).map(([k,v])=>INVN[k]+' ×'+v).join(' ');
 const night=()=>S.phase==='night'||S.phase==='closing';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const goalOf=n=>Math.round((90+Math.min(50*n,200+30*n))*(.6+.2*S.floors.filter(f=>f.type!=='inn').length+.15*S.staff.length)*(1+Math.max(0,S.floors.length-2)*.08));
+const goalOf=n=>Math.round((90+35*n)*(.6+.18*S.floors.filter(f=>f.type!=='inn').length+.13*S.staff.length)*(1+Math.max(0,S.floors.length-2)*.06));
 const rentOf=()=>Math.round((1-.05*(hv('desk')-1))*(6+S.level*4+S.floors.length*12+S.floors.reduce((a,f)=>a+(f.lvl-1)*8+Object.values(f.eq||{}).reduce((x,l)=>x+(l-1)*2,0),0)));
 const wageOf=m=>Math.round((8+Object.values(m.sk).reduce((a,b)=>a+b,0)*1.2)*(STR[m.trait].wage||1));
 const floorName=f=>f==='R'?'ดาดฟ้า':(f+1)+'F '+ROOMS[S.floors[f].type].n;
@@ -387,7 +387,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='3.5';
+const SAVE_VER=4,GAME_VER='3.6';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2},S.keep);S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -583,7 +583,7 @@ function ownerTask(g){const e=g.e,a=P;
  case 't':return tBus(a,e,true,true)||(why=e.cust?'มีลูกค้านั่งอยู่':'โต๊ะนี้สะอาดพร้อมใช้',null);
  case 'd':return tSweep(a,e);
  case 'y':return tFix(a,e);
- case 'h':return mk(a,[],[to('B',e.x+(e.k==='perch'?-26:22),e.y+8),{w:.2,done(){MS.hk=e.k;openM('home')}}]);
+ case 'h':return mk(a,[],[to('B',e.x+(e.k==='perch'?-26:22),e.y+8),{w:.2,done(){openM('home');MS.hk=e.k;renderM()}}]);
  case 'u':return tDrain(a,e)||(why='มีลูกค้าแช่อยู่',null);
  case 'g':return tExorcise(a,e);
  case 'r':return tShoo(a,e);
@@ -759,7 +759,7 @@ function update(dt){
  else if(S.follow&&!S.manage){const f=P.riding?null:P.floor;let ty=f==null?P.y-viewH/2:(fTop(f)+(f==='R'?ROOFH:FH)/2)-viewH/2;camT=clamp(ty,0,Math.max(0,towerH()-viewH))}
  if((hudT-=dt)<=0){hudT=.2;hud()}
  if((saveT-=dt)<=0){saveT=8;save()}
- if((hlT-=dt)<=0){hlT=.25;hl=S.manage||S.phase==='tutorial'?[]:targets().filter(g=>{why='';return ownerTask(g)})}}
+ if((hlT-=dt)<=0){hlT=.25;hl=S.manage||S.phase==='tutorial'?[]:targets().filter(g=>{if(g.k==='h')return false;why='';return ownerTask(g)})}}
 
 /* test-only autoplayer, off unless enabled through window.__tf.bot() */
 let BOT=null;
@@ -1214,7 +1214,7 @@ function hud(){const s=(id,v)=>{const e=$(id);if(e.textContent!==String(v))e.tex
  s('#hN',S.phase==='tutorial'?'บทสอน':S.phase==='day'?'กลางวัน · '+WD[wd(S.night)]:S.phase==='closing'?'ใกล้รุ่ง คืนที่ '+S.night:'คืนที่ '+S.night+' · '+WD[wd(S.night)]);
  $('#hNB').style.width=(S.phase==='night'?nightT/NIGHT*100:S.phase==='closing'?100:0)+'%';
  s('#hGoal',night()?'รายได้ '+st.income+'/'+goalOf(S.night):'');s('#hEv',night()&&S.fest?FEST[dm(S.night)].n:night()&&S.event?EV[S.event].n:'');
- const of=P.riding?P.rideF:P.floor;s('#ownT',S.manage?'โหมดบริหาร · พนักงานเร็วขึ้น 25%':P.riding?'กำลังขึ้นลิฟต์ไป'+(P.rideF==='R'?'ดาดฟ้า':'ชั้น '+(P.rideF+1)):'คุณอยู่'+(of==='R'?'บนดาดฟ้า':'ชั้น '+(of+1)+' · '+ROOMS[S.floors[of].type].n));
+ const of=P.riding?P.rideF:P.floor;s('#ownT',S.manage?'โหมดบริหาร · พนักงานเร็วขึ้น 25%':P.riding?'กำลังขึ้นลิฟต์ไป'+(P.rideF==='R'?'ดาดฟ้า':P.rideF==='B'?'ห้องนอน B1':'ชั้น '+(P.rideF+1)):'คุณอยู่'+(of==='R'?'บนดาดฟ้า':of==='B'?'ห้องนอนเจ้าของร้าน (B1)':S.floors[of]?'ชั้น '+(of+1)+' · '+ROOMS[S.floors[of].type].n:'ในร้าน'));
  s('#ownS',MG?'กำลังตีเหล็ก แตะจอให้ตรงจังหวะ':P.task?'กำลังทำงาน':'แตะวงทองเพื่อทำงาน · ลากจอเลื่อนชั้น');
  $('#fol').classList.toggle('off',!S.follow)}
 let toastT,banT;function toast(m,ms){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),ms||2200)}
@@ -1348,7 +1348,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   <div class="row" style="gap:8px;margin-top:6px"><button class="big alt" data-a="expsave" style="flex:1;margin:0">คัดลอกรหัสเซฟ</button><button class="big alt" data-a="impsave" style="flex:1;margin:0">โหลดเซฟ</button></div>`;
   h+=`<button class="big alt" data-a="sound">เสียงเอฟเฟกต์: ${S.sound?'เปิด':'ปิด'}</button><button class="big alt" data-a="music">เพลงประกอบ: ${S.music?'เปิด':'ปิด'}</button><button class="big" data-a="reset">${armed==='reset'?'แตะอีกครั้งเพื่อยืนยันเริ่มใหม่':'เริ่มเกมใหม่ (ลบเซฟ)'}</button>`}
  $('#mt').textContent=t;$('#mb').innerHTML=h}
-function openM(m){M=m;armed='';paused=true;renderM();$('#modal').hidden=false}
+function openM(m){if(m!==M)MS={};M=m;armed='';paused=true;renderM();$('#modal').hidden=false;$('#mb').scrollTop=0}
 function closeM(){if(M==='day'||M==='welcome')return;$('#modal').hidden=true;paused=false;M=null;MS={};save();if(S.phase==='day')openM('day')}
 $('#mx').onclick=closeM;$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeM()});
 function guardTut(){if(S.phase==='tutorial'&&!TUT[S.tut].dom){toast('ทำตามคำแนะนำของคอร์วินก่อนนะ');return true}return false}
@@ -1410,7 +1410,7 @@ load();setMode();setMus();resize();hud();
 if(S.phase==='tutorial')openM('welcome');else if(S.phase==='day')openM('day');
 if(saveNote)setTimeout(()=>toast(saveNote,4500),600);save();
 if(document.fonts)document.fonts.load('15px Chonburi').then(()=>{bgDirty=true});
-window.__tf={cam(f){camT=camY=clamp(fTop(f)+(f==="R"?ROOFH:FH)/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=999},night(){M=null;$("#modal").hidden=true;paused=false;startNight()},bot(d){BOT=d==null?null:{delay:d,t:0,mg:0}},get agents(){return agents},get S(){return S},get P(){return P},get customers(){return customers},get orders(){return orders},get jobs(){return jobs},get MG(){return MG},get W(){return W},get dirt(){return dirt},get camY(){return camY},get viewH(){return viewH},tap,tapScreen,strike,endNight,targets,fTop};
+window.__tf={open(m){openM(m)},cam(f){camT=camY=clamp(fTop(f)+(f==="R"?ROOFH:FH)/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=999},night(){M=null;$("#modal").hidden=true;paused=false;startNight()},bot(d){BOT=d==null?null:{delay:d,t:0,mg:0}},get agents(){return agents},get S(){return S},get P(){return P},get customers(){return customers},get orders(){return orders},get jobs(){return jobs},get MG(){return MG},get W(){return W},get dirt(){return dirt},get camY(){return camY},get viewH(){return viewH},tap,tapScreen,strike,endNight,targets,fTop};
 requestAnimationFrame(frame);
 })();
 </script>
