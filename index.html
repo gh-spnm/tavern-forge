@@ -401,7 +401,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='1.0';
+const SAVE_VER=4,GAME_VER='1.0.1';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0,spice:0,crystal:0,mithril:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2,spice:0,crystal:0,mithril:0},S.keep);for(const k in LED0())if(!S.led||!S.led[k]){S.led=Object.assign(LED0(),S.led||{})}S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -1440,7 +1440,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='wh'){S.gold-=ECON.whCost(S.wh);S.wh++;toast('ขยายโกดังแล้ว');SFX.level()}
  else if(a==='sound'){S.sound=!S.sound}
  else if(a==='music'){S.music=!S.music;setMus()}
- else if(a==='reset'){if(armed!=='reset'){armed='reset';renderM();return}try{localStorage.removeItem(KEY)}catch(x){}S=null;load();setMode();setMus();$('#tut').classList.remove('on');M=null;$('#modal').hidden=true;paused=false;resize();openM('welcome');return}
+ else if(a==='reset'){if(armed!=='reset'){armed='reset';renderM();return}try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+'.old',raw);localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.bak')}catch(x){}S=null;load();save();setMode();setMus();$('#tut').classList.remove('on');M=null;$('#modal').hidden=true;paused=false;resize();openM('welcome');return}
  hud();if(MS.intro){openM('intro',{room:MS.intro});return}renderM();if(MS.top){$('#mb').scrollTop=0;MS.top=false}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
