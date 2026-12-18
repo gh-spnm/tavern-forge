@@ -121,7 +121,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .sum{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px;margin:8px 4px}.sum span:nth-child(even){text-align:right;font-weight:700;white-space:nowrap}
 .sum .neg{color:#8f2233}.sum .tot{border-top:1px solid #1d142433;padding-top:6px}
 .stars{text-align:center;font-size:34px;letter-spacing:6px;color:#c9a24a;margin:2px 0}.stars .off{color:#1d142433}
-.note{background:#1d14240d;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}
+.note{background:#1d14240d;border-radius:10px;padding:8px 10px;margin:6px 0;font-size:14px}.swt{display:flex;flex-direction:column;margin:4px 0}.swr{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:11px 12px;border-radius:12px;border:1.5px solid #1d142422;background:#fff;font:inherit;color:inherit;min-height:46px}.swr b{flex:0 0 34px;font-size:15px}.swr span{flex:1;font-size:15px}.swr i{font-style:normal;font-size:12px;opacity:.6}.swr.on{border-color:#8b1e2f;background:#f6e3e3;box-shadow:0 0 0 2px #8b1e2f33}.swr.on i{opacity:1;color:#8b1e2f}.swr:disabled{background:#1d14240a;color:#1d1424aa}.swl{height:10px;margin-left:28px;border-left:2px dotted #1d142430}.swl.on{height:auto;border-left:3px solid #2c7a3b;color:#2c7a3b;font-size:12.5px;padding:3px 0 3px 10px;margin:2px 0 2px 28px}
 .gsel{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
 .gsel button{border:2px solid #c9b8a6;background:#e3d6c3;border-radius:12px;padding:8px;display:grid;place-items:center;gap:2px;font-weight:700;color:var(--ink);min-height:120px}
 .gsel button[aria-pressed=true]{border:3px solid var(--wine);background:#f6ece0}
@@ -1321,6 +1321,19 @@ const dot=c=>`<svg width="30" height="30" viewBox="0 0 30 30"><circle cx="15" cy
 function skillRows(m,i,train){return Object.keys(SKN).map(k=>`<div class="sk"><span>${SKN[k]}</span><span class="t"><i style="width:${m.sk[k]*10}%;background:${SKC[k]}"></i></span><b style="text-align:right">${m.sk[k]}</b>${train?(m.sk[k]<10?btn('train',i+':'+k,'+',S.gold>=trainCost(m,k)&&S.phase!=='tutorial'):'<span></span>'):'<span></span>'}</div>`).join('')}
 const trainCost=(m,k)=>Math.round(80*(m.sk[k]+1)*(1+m.sk[k]*.1)*(S.floors.some(f=>f.type==='train')?.7:1)/10)*10;
 const SWAPCOST=2000,ADJ_PAIRS=[['inn','stage','ค่าห้อง +20% · ผู้ชมรอนานขึ้น'],['train','bath','ค่าแช่น้ำ +20% · ฝึกเสร็จไปแช่น้ำต่อ'],['alch','train','ราคายา +20% · นักรบซื้อยาติดมือ']];
+const pairOf=(a,b)=>ADJ_PAIRS.find(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+const pairsOn=types=>ADJ_PAIRS.filter(([x,y])=>{const i=types.indexOf(x),j=types.indexOf(y);return i>=0&&j>=0&&Math.abs(i-j)===1}).length;
+/* best layout of the movable floors (3F+) and the fewest swaps to get there */
+function bestLayout(){const types=S.floors.map(f=>f.type),mv=types.slice(2),n=mv.length,cur=pairsOn(types);let best={pairs:cur,swaps:[],layout:types};
+ if(n<2||n>6)return best;
+ const perm=(a,k=0,out=[])=>{if(k===a.length){out.push(a.slice());return out}for(let i=k;i<a.length;i++){[a[k],a[i]]=[a[i],a[k]];perm(a,k+1,out);[a[k],a[i]]=[a[i],a[k]]}return out};
+ const seen=new Set();for(const p of perm([...Array(n).keys()])){const lay=types.slice(0,2).concat(p.map(i=>mv[i])),key=lay.join();if(seen.has(key))continue;seen.add(key);
+  const pr=pairsOn(lay);if(pr<best.pairs)continue;
+  /* swaps: turn current into lay, one swap at a time */
+  const a=types.slice(),sw=[];for(let f=2;f<a.length;f++)if(a[f]!==lay[f]){const j=a.indexOf(lay[f],f+1);[a[f],a[j]]=[a[j],a[f]];sw.push([f,j])}
+  const g1=sw.length?(()=>{const t=types.slice();[t[sw[0][0]],t[sw[0][1]]]=[t[sw[0][1]],t[sw[0][0]]];return pairsOn(t)})():pr;
+  if(pr>best.pairs||sw.length<best.swaps.length||(sw.length===best.swaps.length&&g1>(best.g1||0)))best={pairs:pr,swaps:sw,layout:lay,g1}}
+ return best}
 const staffCap=()=>Math.min(14,4+Math.floor(S.level/2));
 const asgTxt=m=>m.assign==='auto'?'อัตโนมัติ':m.assign.map(fLabel).join(' ');
 function staffRow(m,i){return `<button class="srow" data-a="ssel" data-k="${i}"><span class="av">${avatarSVG(staffLook(m),30,43)}</span><span class="sx"><b>${esc(m.name)}</b><span class="chips2"><i style="background:${SKC[m.duty]}">${SKN[m.duty]}</i><i class="fl">${asgTxt(m)}</i>${m.sub.length?`<i class="fl">+${m.sub.length} รอง</i>`:''}</span></span><span class="sr"><span class="en"><i style="width:${m.energy}%"></i></span><small>${wageOf(m)}/คืน</small></span><span class="chev" aria-hidden="true">›</span></button>`}
@@ -1383,14 +1396,29 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
      h+=`<div class="rcard"><div class="rh"><span class="rdot" style="background:${r.c}"></span><b>${r.n}</b>${L<r.lv?`<span class="lock">ต้องการ Lv ${r.lv}</span>`:''}</div><p>${r.act}</p><small>${r.d}</small>${r.adj?r.adj.map(a=>`<small class="${below&&below.type===a[0]?'ok':''}">โบนัส: ${a[1]}${below&&below.type===a[0]?' ✓ ได้ถ้าสร้างตอนนี้':''}</small>`).join(''):''}<div class="rb">${btn('build',k,r.cost+' ทอง',day&&L>=r.lv&&G_>=r.cost)}</div></div>`})}
    else h+=`<div class="note">ตึกครบ ${S.floors.length} ชั้นแล้ว ทุกห้องมีครบ</div>`}
   else{
+   if(S.floors.length>=4){const ty=S.floors.map(f=>f.type),np=pairsOn(ty),mp=ADJ_PAIRS.filter(([x,y])=>ty.includes(x)&&ty.includes(y)).length;if(mp)h+=`<button class="big alt" data-a="toswap" style="margin-top:0">จัดชั้นรับโบนัสห้องติดกัน · ${np}/${mp} คู่ ↓</button>`}
    S.floors.forEach((fl,f)=>{const r=ROOMS[fl.type],max=fl.lvl>=3,c=max?0:r.up[fl.lvl];h+=item(dot(r.c),(f+1)+'F '+r.n+' Lv'+fl.lvl,max?'อัปเกรดสูงสุดแล้ว':r.d,max?'':btn('upF',f,c+' ทอง',day&&G_>=c))});
   const rc=S.roof.lvl>=5?0:150+S.roof.lvl*100;h+=item(dot('#7fc46a'),'เรือนกระจกดาดฟ้า Lv'+S.roof.lvl,'แปลงสมุนไพร '+(1+S.roof.lvl)+'/6',S.roof.lvl>=5?'':btn('upR',0,rc+' ทอง',day&&G_>=rc));
-  if(S.floors.length>=4){const cand=S.floors.map((_,f)=>f).filter(f=>f>=2),a1=MS.sw1,a2=MS.sw2,ok=a1!=null&&a2!=null&&a1!==a2;
-   h+=`<p class="hd">สลับตำแหน่งห้อง (ชั้น 3 ขึ้นไป)</p><p class="hint">ย้ายห้องเพื่อจัดคู่โบนัสห้องติดกันใหม่ ของในห้องย้ายไปด้วย · ค่าย้าย ${SWAPCOST.toLocaleString()} ทอง</p>`;
-   h+=`<div class="lbl">ห้องที่ 1</div><div class="seg">${cand.map(f=>`<button data-a="sw1" data-k="${f}" aria-pressed="${a1===f}">${fLabel(f)} ${ROOMS[S.floors[f].type].s}</button>`).join('')}</div>`;
-   h+=`<div class="lbl">ห้องที่ 2</div><div class="seg">${cand.map(f=>`<button data-a="sw2" data-k="${f}" aria-pressed="${a2===f}">${fLabel(f)} ${ROOMS[S.floors[f].type].s}</button>`).join('')}</div>`;
-   h+=`<p class="hd">คู่โบนัสตอนนี้</p>`+ADJ_PAIRS.map(([x,y,t])=>{const fx=S.floors.findIndex(q=>q.type===x),fy=S.floors.findIndex(q=>q.type===y),on=fx>=0&&fy>=0&&Math.abs(fx-fy)===1;return `<div class="hint" style="margin:2px 4px">${on?'✓':'○'} ${ROOMS[x].n} ↔ ${ROOMS[y].n}: ${t}</div>`}).join('');
-   h+=`<button class="big" data-a="swap" ${ok&&day&&S.gold>=SWAPCOST?'':'disabled'}>${ok?`สลับ ${fLabel(a1)} กับ ${fLabel(a2)} (${SWAPCOST.toLocaleString()} ทอง)`:'เลือกห้อง 2 ห้องที่จะสลับ'}</button>`}}}
+  if(S.floors.length>=4){const a1=MS.sw1,a2=MS.sw2,ok=a1!=null&&a2!=null&&a1!==a2,types=S.floors.map(f=>f.type),now=pairsOn(types),maxP=ADJ_PAIRS.filter(([x,y])=>types.includes(x)&&types.includes(y)).length,bl=bestLayout();
+   h+=`<p class="hd" id="swsec">จัดชั้น · ห้องติดกันได้โบนัส <span style="float:right;color:#8b1e2f">${now}/${maxP} คู่</span></p>`;
+   /* suggestion */
+   if(bl.pairs>now&&bl.swaps.length){const [x,y]=bl.swaps[0];h+=`<div class="note"><b>แนะนำ:</b> ${bl.swaps.map(([p,q])=>`สลับ ${fLabel(p)} ${ROOMS[S.floors[p].type].s} ↔ ${fLabel(q)} ${ROOMS[S.floors[q].type].s}`).join(' แล้ว ')} → ได้โบนัส ${bl.pairs}/${maxP} คู่${bl.swaps.length>1?` (ทำทีละครั้ง ${bl.swaps.length} ครั้ง)`:''}<br><button class="big" data-a="swsug" data-k="${x}:${y}" style="margin:8px 0 2px">${a1===x&&a2===y?'เลือกแล้ว ดูด้านล่าง':'เลือกการสลับนี้'}</button></div>`}
+   else if(maxP&&now===maxP)h+=`<p class="hint">✓ จัดได้ครบทุกคู่แล้ว</p>`;
+   else if(maxP&&bl.pairs===now)h+=`<p class="hint">ตอนนี้ดีที่สุดเท่าที่ห้องที่มีจะจัดได้แล้ว</p>`;
+   h+=`<p class="hint">${a1==null?'แตะห้องที่จะย้าย แล้วแตะอีกห้องเพื่อสลับกัน':'เลือก '+fLabel(a1)+' แล้ว · แตะอีกห้องเพื่อสลับ (แตะซ้ำเพื่อยกเลิก)'}</p>`;
+   /* tower, top to bottom */
+   const row=f=>{const fl=S.floors[f],R=ROOMS[fl.type],fixed=f<2,sel=f===a1||f===a2;
+    return `<button class="swr${sel?' on':''}" data-a="swpick" data-k="${f}" ${fixed?'disabled':''}><b>${fLabel(f)}</b><span>${R.n}</span>${fixed?'<i>ย้ายไม่ได้</i>':sel?'<i>เลือกแล้ว</i>':''}</button>`};
+   const link=(f)=>{const p=pairOf(types[f],types[f-1]);return p?`<div class="swl on">✓ ${p[2]}</div>`:`<div class="swl"></div>`};
+   h+='<div class="swt">';for(let f=S.floors.length-1;f>=0;f--){h+=row(f);if(f>0)h+=link(f)}h+='</div>';
+   /* which pairs exist */
+   h+=`<p class="lbl" style="margin-top:10px">คู่โบนัสทั้งหมด</p>`+ADJ_PAIRS.map(([x,y,t])=>{const fx=types.indexOf(x),fy=types.indexOf(y),on=fx>=0&&fy>=0&&Math.abs(fx-fy)===1;
+    const where=fx<0||fy<0?'ยังไม่ได้สร้าง'+(fx<0?ROOMS[x].n:ROOMS[y].n):on?'ติดกันแล้ว':`ตอนนี้อยู่ ${fLabel(fx)} กับ ${fLabel(fy)} ต้องอยู่ชั้นติดกัน`;
+    return `<div class="hint" style="margin:3px 4px">${on?'✓':'○'} <b style="display:inline">${ROOMS[x].s} + ${ROOMS[y].s}</b>: ${t}<br><span style="opacity:.75;padding-left:18px">${where}</span></div>`}).join('');
+   if(ok){const t2=types.slice();[t2[a1],t2[a2]]=[t2[a2],t2[a1]];const after=pairsOn(t2),d=after-now;
+    h+=`<div class="note" style="margin-top:10px">สลับ <b style="display:inline">${fLabel(a1)} ${ROOMS[types[a1]].s}</b> ↔ <b style="display:inline">${fLabel(a2)} ${ROOMS[types[a2]].s}</b> · หลังสลับได้โบนัส ${after}/${maxP} คู่ ${d>0?'<b style="display:inline;color:#2c7a3b">(+'+d+')</b>':d<0?'<b style="display:inline;color:#a33">('+d+')</b>':'(เท่าเดิม)'}${d<=0&&bl.swaps.length>1&&bl.swaps[0][0]===a1&&bl.swaps[0][1]===a2?'<br>นี่คือขั้นแรกของคำแนะนำ สลับครั้งถัดไปจะได้โบนัสครบ':''}</div>`;
+    h+=`<button class="big" data-a="swap" ${day&&S.gold>=SWAPCOST?'':'disabled'}>${!day?'สลับได้เฉพาะกลางวัน':S.gold<SWAPCOST?'ทองไม่พอ ('+SWAPCOST.toLocaleString()+' ทอง)':'สลับเลย ('+SWAPCOST.toLocaleString()+' ทอง)'}</button>`}
+   else h+=`<p class="hint" style="margin-top:8px">ค่าย้าย ${SWAPCOST.toLocaleString()} ทองต่อครั้ง · ของและพนักงานประจำชั้นย้ายตามห้องไปด้วย · ทำได้เฉพาะกลางวัน</p>`}}}
  else if(M==='decor'){t='อุปกรณ์และตกแต่ง';const sel=MS.ef==null?'G':MS.ef,day=S.phase==='day';
   h+=`<div class="seg fil">${['G',...S.floors.map((_,f)=>f)].map(f=>`<button data-a="ef" data-k="${f}" aria-pressed="${String(sel)===String(f)}">${f==='G'?'ทั้งร้าน':fLabel(f)+' '+ROOMS[S.floors[f].type].s}</button>`).join('')}</div>`;
   h+=`<p class="hint">${day?'อัปเกรดอุปกรณ์เพื่อเพิ่มยอดขาย ทุกขั้นเห็นผลทันทีและหน้าตาของในร้านดีขึ้น':'อัปเกรดได้เฉพาะกลางวัน'} · ค่าดูแลตึกเพิ่มขั้นละ 10 ทองต่อคืน</p>`;
@@ -1495,6 +1523,10 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='dsel'){MS.decor=MS.decor===k?null:k}
  else if(a==='dput'){const d=DECOR.find(x=>x.id===MS.decor),fl=S.floors[+k],arr=d.slot==='w'?fl.dw:fl.df,i=arr.indexOf(null);if(i<0)return;arr[i]=d.id;S.gold-=d.cost;MS.decor=null;bgDirty=true;toast('วาง'+d.n+'ที่ชั้น '+(+k+1)+' แล้ว');SFX.ding()}
  else if(a==='sw1'){MS.sw1=+k}else if(a==='sw2'){MS.sw2=+k}
+ else if(a==='swpick'){const f=+k;if(f<2)return;if(MS.sw1===f){MS.sw1=MS.sw2!=null?MS.sw2:null;MS.sw2=null}else if(MS.sw2===f){MS.sw2=null}else if(MS.sw1==null)MS.sw1=f;else if(MS.sw2==null)MS.sw2=f;else{MS.sw1=f;MS.sw2=null}
+  if(MS.sw2!=null){renderM();setTimeout(()=>{const b=$('#mb [data-a=swap]');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},50);return}}
+ else if(a==='toswap'){const e=$('#swsec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return}
+ else if(a==='swsug'){const[x,y]=k.split(':').map(Number);MS.sw1=x;MS.sw2=y;renderM();setTimeout(()=>{const b=$('#mb [data-a=swap]');if(b)b.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
  else if(a==='swap'){const x=MS.sw1,y=MS.sw2;if(x==null||y==null||x===y||S.phase!=='day'||S.gold<SWAPCOST)return;S.gold-=SWAPCOST;const t=S.floors[x];S.floors[x]=S.floors[y];S.floors[y]=t;
   S.staff.forEach(m=>{if(Array.isArray(m.assign))m.assign=m.assign.map(f=>f===x?y:f===y?x:f)});
   agents.forEach(a=>{cancel(a);if(a.riding){a.riding=false;a.floor=a.rideF;const p=liftIn(a.floor);a.x=p.x;a.y=p.y}});jobs=[];orders=[];MG=null;
