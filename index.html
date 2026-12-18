@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>โรงเตี๊ยมและโรงตีเหล็ก</title>
+<title>Tavern &amp; Forge</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="อีกาแดง">
+<meta name="apple-mobile-web-app-title" content="Tavern">
 <meta name="claude:search" content="เกมบริหารโรงเตี๊ยมหลายชั้นธีมโกธิกสำหรับทหารรับจ้าง มีโถงอาหาร โรงตีเหล็ก ห้องพัก เรือนกระจกบนดาดฟ้า และลิฟต์เชื่อมชั้น เล่นด้วยการแตะ จ้างพนักงานหลายทักษะ สร้างและอัปเกรดชั้น ตีเหล็กด้วยมินิเกม รับมือเหตุการณ์ยามดึก สรุปผลทุกเช้า คล้ายเกม Diner Dash ผสมเกมสร้างตึก">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Chonburi&family=Cinzel:wght@700&family=Mali:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -40,7 +40,7 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #hEv{color:#ff9a9a}
 </style>
 <header id="hud">
- <div class="r1"><div class="nm"><b>โรงเตี๊ยมอีกาแดง</b><span id="hSub">สาขาเมืองหลวง</span></div>
+ <div class="r1"><div class="nm"><b>Tavern &amp; Forge</b><span id="hSub">สาขาเมืองหลวง</span></div>
   <div style="display:flex;align-items:center;gap:6px"><div class="nt"><span id="hN">บทสอน</span><span class="bar"><i id="hNB"></i></span></div>
   <button class="ib" id="bShop" aria-label="คลังวัตถุดิบ"><svg viewBox="0 0 24 24"><path d="M4 9 H20 L18 21 H6 Z"/><path d="M8 9 a4 4 0 0 1 8 0"/></svg></button>
   <button class="ib" id="bBook" aria-label="สมุดร้าน"><svg viewBox="0 0 24 24"><path d="M7 3 H19 V18 a3 3 0 0 1 -3 3 H6 a3 3 0 0 1 0 -6 H7 Z"/><path d="M10 8 h6 M10 12 h6"/></svg></button>
@@ -226,7 +226,7 @@ const ROOMS={
  bath:{n:'โรงอาบน้ำร้อน',s:'อาบน้ำ',c:'#6fc3d9',act:'เติมไฟหม้อต้มให้น้ำร้อนตลอด ลูกค้าแช่น้ำแล้วจ่าย อ่างใช้แล้วต้องล้าง',d:'อ่าง 2 / 3 / 4 อ่าง',adj:[['train','อยู่ติดลานฝึก ค่าแช่น้ำ +20%']],cost:1040,lv:5,up:[0,5300,10500]},
  stage:{n:'เวทีกวีพิณ',s:'เวที',c:'#e07a8e',act:'ผู้ชมนั่งรอ เริ่มแสดงแล้วทุกคนจ่ายค่าตั๋วพร้อมกัน และลูกค้าทั้งตึกอารมณ์ดีขึ้น',d:'ที่นั่ง 3 / 5 / 7 ที่',adj:[['inn','อยู่ติดห้องพัก ผู้ชมรอได้นานขึ้น 25%']],cost:1200,lv:6,up:[0,6000,11900]}};
 const DECOR=[
- {id:'paint',n:'ภาพวาดมังกร',slot:'w',cost:160,cz:2,pr:8,lv:2},{id:'banner',n:'ธงกิลด์อีกาแดง',slot:'w',cost:140,cz:1,pr:7,lv:2},
+ {id:'paint',n:'ภาพวาดมังกร',slot:'w',cost:160,cz:2,pr:8,lv:2},{id:'banner',n:'ธงกิลด์',slot:'w',cost:140,cz:1,pr:7,lv:2},
  {id:'lantern',n:'โคมเหล็กดัด',slot:'w',cost:70,cz:5,pr:1,lv:1},{id:'skull',n:'หัวกะโหลกมังกร',slot:'w',cost:480,cz:3,pr:16,lv:5},
  {id:'plant',n:'กระถางกุหลาบดำ',slot:'f',cost:30,cz:3,pr:0,lv:1},{id:'candle',n:'เชิงเทียนสามกิ่ง',slot:'f',cost:50,cz:4,pr:1,lv:1},
  {id:'armor',n:'ชุดเกราะโชว์',slot:'f',cost:300,cz:0,pr:12,lv:4},{id:'bard',n:'มุมกวีพิณ',slot:'f',cost:380,cz:10,pr:6,lv:5},
@@ -1164,7 +1164,7 @@ function buildBG(){const H=towerH();BG.width=LW*2;BG.height=H*2;X=BG.getContext(
  // street
  const sy=fTop(0)+FH+SLAB;X.fillStyle=lg(0,sy,0,sy+STREET,[[0,'#2e2833'],[1,'#1e1a22']]);X.fillRect(0,sy,LW,STREET+4);for(let k=0;k<30;k++)el((k*37)%LW,sy+8+(k*7)%(STREET-14),7,2.5,'#3a3340');
  X.fillStyle='#3a2418';X.fillRect(40,sy+22,60,6);
- {const sl=eqG('sign'),bx=150,by=sy+4;ln('#2a2a30',2,[bx,by,bx,by+34]);ln('#2a2a30',2,[bx,by+2,bx+44,by+2]);fr(bx+6,by+6,62,22,4,sl>=3?'#7a1828':'#5a3824');X.strokeStyle=sl>=4?'#e9b65a':'#3a2014';X.lineWidth=1.5;rr(bx+6,by+6,62,22,4);X.stroke();txt('อีกาแดง',bx+37,by+17,10,sl>=3?'#ffe9a8':'#efe6d6');for(let i=0;i<sl;i++)el(bx+12+i*6,by+31,1.8,1.8,'#e9b65a');if(sl>=5){glow(bx+37,by+17,40,.5)}}X.fillRect(44,sy+28,4,8);X.fillRect(92,sy+28,4,8);
+ {const sl=eqG('sign'),bx=150,by=sy+4;ln('#2a2a30',2,[bx,by,bx,by+34]);ln('#2a2a30',2,[bx,by+2,bx+44,by+2]);fr(bx+6,by+6,62,22,4,sl>=3?'#7a1828':'#5a3824');X.strokeStyle=sl>=4?'#e9b65a':'#3a2014';X.lineWidth=1.5;rr(bx+6,by+6,62,22,4);X.stroke();txt('TAVERN',bx+37,by+17,10,sl>=3?'#ffe9a8':'#efe6d6');for(let i=0;i<sl;i++)el(bx+12+i*6,by+31,1.8,1.8,'#e9b65a');if(sl>=5){glow(bx+37,by+17,40,.5)}}X.fillRect(44,sy+28,4,8);X.fillRect(92,sy+28,4,8);
   drawHomeBG();
  X=ctx;bgDirty=false}
 
@@ -1345,7 +1345,7 @@ function corvinTips(){const L=[],pl=hv('perch');
  if(!L.length)L.push('ร้านไปได้สวย ข้าไม่มีอะไรจะบ่น... ยกเว้นเรื่องอาหารของข้า');
  return L.slice(0,pl>=2?4:3)}
 function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='day'||M==='welcome';
- if(M==='welcome'){t='โรงเตี๊ยมอีกาแดง';
+ if(M==='welcome'){t='Tavern & Forge';
   otherSaves().forEach(o=>{h+=`<div class="note ok2"><b>พบเซฟเดิมในเครื่องนี้ (${o.n})</b><br>คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง · ${o.floors} ชั้น<button class="big" data-a="restore" data-k="${o.k}" style="margin-top:8px">กู้เซฟนี้กลับมาเล่นต่อ</button></div>`});
   h+=`<p style="text-align:center;margin:6px 4px">ข้าคือคอร์วิน อีกาเฝ้าร้านแห่งนี้ เจ้าของคนเก่าหายไปในหมอก ทิ้งตึกโรงเตี๊ยมไว้ให้เจ้า ชั้น 1 เป็นโถงอาหาร ชั้น 2 เป็นโรงตีเหล็ก บนดาดฟ้ามีเรือนกระจก ข้าจะสอนทีละขั้น</p>
   <p class="hd">เลือกเจ้าของร้าน</p><div class="gsel"><button data-a="gender" data-k="m" aria-pressed="${S.owner==='m'}">${avatarSVG(Object.assign(ownerLook(),{g:'m',hs:'short'}),60,86)}ชาย</button><button data-a="gender" data-k="f" aria-pressed="${S.owner==='f'}">${avatarSVG(Object.assign(ownerLook(),{g:'f',hs:'long'}),60,86)}หญิง</button></div>
@@ -1513,7 +1513,7 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='sycancel'){MS.join=null}
  else if(a==='synow'){const st=syncSt();if(st&&st.err==='gone'){st.err='';syncSet(st)}syncNow('manual');renderM();return}
  else if(a==='syoff'){if(armed!=='syoff'){armed='syoff';renderM();return}syncSet(null);toast('ปิดซิงก์บนเครื่องนี้แล้ว เซฟยังอยู่ในเครื่องครบ')}
- else if(a==='syshare'){const st=syncSt();if(!st)return;const url=syncLink(st.id),txt='รหัสซิงก์ โรงเตี๊ยมอีกาแดง: '+fmtCode(st.id);
+ else if(a==='syshare'){const st=syncSt();if(!st)return;const url=syncLink(st.id),txt='รหัสซิงก์ Tavern & Forge: '+fmtCode(st.id);
   if(navigator.share){navigator.share({title:'ซิงก์เซฟ',text:txt,url}).catch(()=>{});return}
   try{navigator.clipboard.writeText(url).then(()=>toast('คัดลอกลิงก์ซิงก์แล้ว เปิดลิงก์นี้ในอีกเครื่อง',3000),()=>toast(txt,4000))}catch(x){toast(txt,4000)}return}
  else if(a==='expsave'){const ta=$('#saveio');ta.value=exportCode();ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast('คัดลอกรหัสเซฟแล้ว'),()=>toast('เลือกข้อความแล้ว กดคัดลอกเองได้เลย'))}catch(x){}return}

@@ -1,6 +1,6 @@
 {
-  "name": "โรงเตี๊ยมอีกาแดง",
-  "short_name": "อีกาแดง",
+  "name": "Tavern & Forge",
+  "short_name": "Tavern",
   "description": "เกมบริหารโรงเตี๊ยมและโรงตีเหล็กธีมโกธิก",
   "start_url": "./",
   "scope": "./",
