@@ -401,7 +401,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='1.1';
+const SAVE_VER=4,GAME_VER='1.2';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0,spice:0,crystal:0,mithril:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2,spice:0,crystal:0,mithril:0},S.keep);for(const k in LED0())if(!S.led||!S.led[k]){S.led=Object.assign(LED0(),S.led||{})}S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
@@ -425,10 +425,73 @@ let noSave=false;
 function save(){if(noSave)return;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function backup(){try{const o=readSave(KEY+'.bak').d;if(o&&(o.night>S.night||o.level>S.level))localStorage.setItem(KEY+'.old',JSON.stringify(o));localStorage.setItem(KEY+'.bak',JSON.stringify(S))}catch(e){}}
 /* saves found in this browser other than the one being played (backup, older game, broken) */
-function otherSaves(){const L=[];[['.bak','สำรองล่าสุด'],['.old','เกมเก่าที่เคยเล่น'],['.broken','เซฟที่อ่านไม่ได้']].forEach(([k,n])=>{let d=readSave(KEY+k).d;if(!d&&k==='.broken'){try{d=JSON.parse(localStorage.getItem(KEY+k))}catch(e){d=null}}if(d&&d.floors&&(d.night>S.night||d.level>S.level||d.gold>S.gold+200))L.push({k,n,night:d.night,level:d.level,gold:d.gold,floors:d.floors.length})});return L}
+function otherSaves(){const L=[];[['.bak','สำรองล่าสุด'],['.old','เกมเก่าที่เคยเล่น'],['.before-sync','เซฟเครื่องนี้ก่อนซิงก์'],['.sync-other','เซฟอีกเครื่องที่ถูกแทน'],['.broken','เซฟที่อ่านไม่ได้']].forEach(([k,n])=>{let d=readSave(KEY+k).d;if(!d&&k==='.broken'){try{d=JSON.parse(localStorage.getItem(KEY+k))}catch(e){d=null}}if(d&&d.floors&&(d.night>S.night||d.level>S.level||d.gold>S.gold+200))L.push({k,n,night:d.night,level:d.level,gold:d.gold,floors:d.floors.length})});return L}
 function restoreSave(k){const raw=localStorage.getItem(KEY+k);if(!raw)return;try{localStorage.setItem(KEY+'.before-restore',JSON.stringify(S))}catch(e){}localStorage.setItem(KEY,raw);noSave=true;location.reload()}
 const exportCode=()=>btoa(unescape(encodeURIComponent(JSON.stringify(S))));
 function importCode(code){const d=JSON.parse(decodeURIComponent(escape(atob(code.trim()))));if(!d||d.v!==3||!Array.isArray(d.floors))throw new Error('bad');backup();localStorage.setItem(KEY,JSON.stringify(d))}
+/* =================== CLOUD SYNC (jsonblob.com, no account) ===================
+ remote doc: {app:'tavernforge',rev,ts,dev,night,level,gold,save}
+ local: SYNCK = {id, rev (remote rev this device is based on), hash (hash of S at last sync), at, err} */
+const SYNCK=KEY+'.sync',SYNC_API=window.__syncApi||'https://jsonblob.com/api/jsonBlob';
+let syncBusy=false,syncPend=null;
+const devId=(()=>{try{let d=localStorage.getItem(KEY+'.dev');if(!d){d=Math.random().toString(36).slice(2,8);localStorage.setItem(KEY+'.dev',d)}return d}catch(e){return 'x'}})();
+function syncSt(){try{return JSON.parse(localStorage.getItem(SYNCK))||null}catch(e){return null}}
+function syncSet(o){try{if(o)localStorage.setItem(SYNCK,JSON.stringify(o));else localStorage.removeItem(SYNCK)}catch(e){}}
+function hashStr(t){let h=2166136261;for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+/* fields that change by themselves while the game is just open: ignore them when asking "did this device play?" */
+function stateHash(o){const c=Object.assign({},o);delete c.ver;delete c.music;delete c.sound;return hashStr(JSON.stringify(c))}
+const newRev=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtCode=id=>String(id).replace(/(.{4})(?=.)/g,'$1-');
+const cleanCode=t=>String(t||'').trim().replace(/^.*[?&#]sync=/,'').replace(/[^0-9a-zA-Z]/g,'');
+const syncLink=id=>location.origin+location.pathname+'?sync='+id;
+function remoteDoc(){return{app:'tavernforge',rev:newRev(),ts:Date.now(),dev:devId,night:S.night,level:S.level,gold:S.gold,save:JSON.stringify(S)}}
+async function rGet(id){const r=await fetch(SYNC_API+'/'+id,{headers:{Accept:'application/json'},cache:'no-store'});if(r.status===404)return{gone:true};if(!r.ok)throw new Error('http '+r.status);const d=await r.json();if(!d||d.app!=='tavernforge')throw new Error('notours');return d}
+async function rPut(id,doc,keep){const r=await fetch(SYNC_API+'/'+id,{method:'PUT',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(doc),keepalive:!!keep});if(!r.ok)throw new Error('http '+r.status)}
+async function rCreate(doc){const r=await fetch(SYNC_API,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(doc)});if(!r.ok)throw new Error('http '+r.status);
+ const loc=r.headers.get('Location')||r.headers.get('location')||'',x=r.headers.get('X-jsonblob')||r.headers.get('X-jsonblob-id')||'';const id=(loc.split('/').pop()||x).trim();if(!id)throw new Error('noid');return id}
+const further=(a,b)=>a.night!==b.night?a.night>b.night:a.level!==b.level?a.level>b.level:a.gold>b.gold;
+/* take the cloud save: keep this device's save aside, then reload into the cloud one */
+function adoptRemote(d,st){try{localStorage.setItem(KEY+'.before-sync',JSON.stringify(S))}catch(e){}
+ try{localStorage.setItem(KEY,d.save)}catch(e){return}st.rev=d.rev;st.hash=null;st.at=Date.now();st.err='';st.adopted={night:d.night,level:d.level};syncSet(st);noSave=true;location.reload()}
+async function syncNow(why){const st=syncSt();if(!st||!st.id||noSave)return;if(syncBusy){syncPend=why;return}syncBusy=true;
+ try{if(why==='hide'){/* leaving the page: push only, never pull */const h=stateHash(S);if(h!==st.hash){const d=remoteDoc();st.pushing=d.rev;syncSet(st);await rPut(st.id,d,true);st.rev=d.rev;st.hash=h;st.at=Date.now();delete st.pushing;syncSet(st)}return}
+  const d=await rGet(st.id);const h=stateHash(S),dirty=h!==st.hash;
+  if(d.gone){const nd=remoteDoc();await rPut(st.id,nd).catch(()=>{throw new Error('gone')});st.rev=nd.rev;st.hash=h}
+  else if(d.rev===st.rev||d.rev===st.pushing){if(dirty){const nd=remoteDoc();await rPut(st.id,nd);st.rev=nd.rev;st.hash=h}}
+  else if(!dirty||further(d,S)||(d.night===S.night&&d.level===S.level&&d.gold===S.gold)){
+   if(S.phase==='night'&&dirty){st.err='';syncSet(st);return}/* never yank a night away; decide at morning */
+   if(dirty)toast('อีกเครื่องเล่นไปไกลกว่า กำลังโหลดเซฟล่าสุด (เซฟเครื่องนี้เก็บสำรองไว้)',3500);else toast('โหลดเซฟล่าสุดจากอีกเครื่อง',2500);
+   setTimeout(()=>adoptRemote(d,st),dirty?1200:500);return}
+  else{/* both played, this device is further: keep the cloud one aside, then overwrite */try{localStorage.setItem(KEY+'.sync-other',d.save)}catch(e){}const nd=remoteDoc();await rPut(st.id,nd);st.rev=nd.rev;st.hash=h;toast('สองเครื่องเล่นพร้อมกัน ใช้เซฟที่ไปไกลกว่า (อีกอันกู้ได้ในสมุดร้าน)',3500)}
+  delete st.pushing;st.at=Date.now();st.err='';syncSet(st)}
+ catch(e){const t=syncSt();if(t){t.err=e.message==='gone'?'gone':'net';syncSet(t)}}
+ finally{syncBusy=false;if(M==='book'||M==='welcome')renderM();if(syncPend){const w=syncPend;syncPend=null;setTimeout(()=>syncNow(w),300)}}}
+async function syncCreate(){toast('กำลังสร้างรหัสซิงก์...',4000);try{const d=remoteDoc();const id=await rCreate(d);const chk=await rGet(id);if(chk.gone||chk.rev!==d.rev)throw new Error('verify');
+  syncSet({id,rev:d.rev,hash:stateHash(S),at:Date.now(),err:''});toast('เปิดซิงก์แล้ว! เอารหัสไปใส่ในอีกเครื่อง',3500)}
+ catch(e){toast(e.message==='noid'?'เชื่อมต่อได้แต่อ่านรหัสไม่ได้ ระบบซิงก์ยังใช้กับเครื่องนี้ไม่ได้':'เชื่อมต่อที่เก็บเซฟไม่ได้ ลองใหม่ตอนต่อเน็ต',4500)}if(M==='book'||M==='welcome')renderM()}
+async function syncPeek(code){const id=cleanCode(code);if(id.length<6){toast('รหัสซิงก์ไม่ถูกต้อง');return}toast('กำลังดูเซฟในรหัสนี้...',4000);
+ try{const d=await rGet(id);if(d.gone){toast('ไม่พบรหัสนี้ (อาจพิมพ์ผิด)',3500);return}MS.join={id,d};toast('พบเซฟแล้ว เลือกด้านล่าง',2000)}
+ catch(e){toast(e.message==='notours'?'รหัสนี้ไม่ใช่เซฟของเกมนี้':'เชื่อมต่อที่เก็บเซฟไม่ได้ ลองใหม่ตอนต่อเน็ต',3500)}if(M==='book'||M==='welcome')renderM()}
+async function syncJoin(useCloud){const j=MS.join;if(!j)return;if(useCloud){adoptRemote(j.d,{id:j.id,rev:'',hash:null});return}
+ try{const d=remoteDoc();try{localStorage.setItem(KEY+'.sync-other',j.d.save)}catch(e){}await rPut(j.id,d);syncSet({id:j.id,rev:d.rev,hash:stateHash(S),at:Date.now(),err:''});MS.join=null;toast('เปิดซิงก์แล้ว ใช้เซฟของเครื่องนี้',3000)}
+ catch(e){toast('เชื่อมต่อที่เก็บเซฟไม่ได้ ลองใหม่ตอนต่อเน็ต',3500)}if(M==='book'||M==='welcome')renderM()}
+function syncAgo(t){if(!t)return'-';const m=Math.round((Date.now()-t)/60000);return m<1?'เมื่อกี้':m<60?m+' นาทีก่อน':m<1440?Math.round(m/60)+' ชั่วโมงก่อน':Math.round(m/1440)+' วันก่อน'}
+const syncInput=()=>`<div class="row" style="gap:8px"><input id="sycode" placeholder="ใส่รหัสจากอีกเครื่อง" autocomplete="off" autocapitalize="off" style="flex:1;min-width:0;font:15px monospace;border-radius:10px;border:1px solid #1d142433;padding:10px;background:#fff"><button class="big alt" data-a="syjoinask" style="margin:0;width:auto;padding:0 16px">เชื่อม</button></div>`;
+function syncHTML(joinOnly){const st=syncSt(),j=MS.join;let h=`<p class="hd" id="savesec">${joinOnly?'มีเซฟอยู่ในอีกเครื่อง?':'ซิงก์ข้ามเครื่อง'}</p>`;
+ if(j){const d=j.d;h+=`<p class="hint">รหัสนี้มีเซฟอยู่แล้ว เลือกว่าจะใช้เซฟไหนเป็นเซฟหลักของทั้งสองเครื่อง (อีกอันเก็บสำรองไว้ กู้ได้ภายหลัง)</p>
+  <button class="big" data-a="syjoin" data-k="cloud">ใช้เซฟจากอีกเครื่อง: คืนที่ ${d.night} · Lv ${d.level} · ${Number(d.gold).toLocaleString()} ทอง</button>
+  ${S.phase==='tutorial'?'':`<button class="big alt" data-a="syjoin" data-k="local">ใช้เซฟเครื่องนี้: คืนที่ ${S.night} · Lv ${S.level} · ${S.gold.toLocaleString()} ทอง</button>`}
+  <button class="big alt" data-a="sycancel">ยกเลิก</button>`;return h}
+ if(joinOnly&&!st){h+=`<p class="hint">ถ้าเปิดซิงก์ไว้ในอีกเครื่อง ใส่รหัสซิงก์ตรงนี้เพื่อเล่นต่อจากเซฟเดิม</p>${syncInput()}`;return h}
+ if(joinOnly)return '';
+ if(!st){h+=`<p class="hint">เล่นได้ทั้ง iPhone และ iPad โดยเซฟตามไปเอง ไม่ต้องสมัครอะไร: กด "สร้างรหัสซิงก์" ในเครื่องที่เล่นไปไกลกว่า แล้วเอารหัสไปใส่ในอีกเครื่องครั้งเดียว</p>
+  <button class="big" data-a="sycreate">สร้างรหัสซิงก์ (ใช้เซฟเครื่องนี้)</button>
+  ${syncInput()}`;return h}
+ const bad=st.err==='net'?'<b style="color:#a33;display:inline">ซิงก์ล่าสุดไม่สำเร็จ (ไม่มีเน็ต?) จะลองใหม่เอง</b> · ':st.err==='gone'?'<b style="color:#a33;display:inline">ที่เก็บเซฟหายไป กดซิงก์ตอนนี้เพื่อสร้างใหม่ หรือปิดแล้วสร้างรหัสใหม่</b> · ':'';
+ h+=`<p class="hint">${bad}เปิดซิงก์อยู่ · ซิงก์ล่าสุด ${syncAgo(st.at)} · เกมส่งเซฟขึ้นเองตอนเช้าและตอนออกจากเกม แล้วดึงเซฟล่าสุดลงมาตอนเปิดเกม</p>
+  <p style="font:700 20px monospace;text-align:center;letter-spacing:1px;margin:6px 0;user-select:all;-webkit-user-select:all">${fmtCode(st.id)}</p>
+  <div class="row" style="gap:8px"><button class="big alt" data-a="syshare" style="flex:1;margin:0">ส่งรหัสให้อีกเครื่อง</button><button class="big alt" data-a="synow" style="flex:1;margin:0">${syncBusy?'กำลังซิงก์...':'ซิงก์ตอนนี้'}</button></div>
+  <button class="big alt" data-a="syoff">${armed==='syoff'?'แตะอีกครั้งเพื่อปิดซิงก์บนเครื่องนี้':'ปิดซิงก์บนเครื่องนี้'}</button>`;return h}
 const defSub=m=>Object.keys(SKN).filter(k=>k!==m.spec&&m.sk[k]>=4);
 function addAgent(m){if(!m.duty)m.duty=m.spec;if(m.assign!=='auto'&&!Array.isArray(m.assign))m.assign=[m.assign];if(!m.sub)m.sub=defSub(m);const p=fp(0,rnd(.3,.7),.3);agents.push({id:++uid,ref:m,x:p.x,y:p.y,floor:0})}
 function freeName(g){const used=new Set([...S.staff,...S.cands,...S.regulars].map(x=>x.name)),l=NM[g].filter(n=>!used.has(n));return l.length?pick(l):pick(NM[g])+' '+(used.size+1)}
@@ -751,7 +814,7 @@ function endNight(){let auto=0;W.tables.forEach(t=>{auto+=t.coins;if(t.coins){co
  S.staff.forEach(m=>m.energy=100);
  S.lastSum={night:S.night,income:st.income,tips:st.tips,served:st.served,angry:st.angry,forge:st.forge,best:st.best,wages,rent:rentP,goal,stars,ret,mis,brInc,intr,fest:S.fest,event:S.event,by:st.by,innRent:rent,sold,bought,soldN,led};
  S.hist=(S.hist||[]).concat([{n:S.night,inc:st.income+intr+brInc+sold,main:st.income,served:st.served,exp:wages+rentP+bought,stars}]).slice(-28);
- S.night++;S.event=null;S.fest=null;S.phase='day';S.nextEv=FEST[dm(S.night)]?null:{n:S.night,e:evRoll(S.night)};genCands();SFX.bell();save();backup();openM('day')}
+ S.night++;S.event=null;S.fest=null;S.phase='day';S.nextEv=FEST[dm(S.night)]?null:{n:S.night,e:evRoll(S.night)};genCands();SFX.bell();save();backup();syncNow('morning');openM('day')}
 function reward(){const r=Math.random();
  if(r<.18){invAdd('crystal',1+(Math.random()<.3?1:0));return'ผลึกเวทจากถ้ำลึก'}if(r<.32){invAdd('spice',2);return'เครื่องเทศหายาก ×2'}if(r<.4&&S.level>=10){invAdd('mithril',1);return'มิธริล ×1'}
  if(r<.55){invAdd('ingot',3);return'แท่งเหล็ก ×3'}if(r<.82){const g=Math.round(avgInc()*.3/10)*10;S.gold+=g;return'ทองค่าคุ้มครอง '+g.toLocaleString()}S.rep=clamp(S.rep+6,0,100);return'ชื่อเสียงร้าน +6'}
@@ -1286,7 +1349,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   otherSaves().forEach(o=>{h+=`<div class="note ok2"><b>พบเซฟเดิมในเครื่องนี้ (${o.n})</b><br>คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง · ${o.floors} ชั้น<button class="big" data-a="restore" data-k="${o.k}" style="margin-top:8px">กู้เซฟนี้กลับมาเล่นต่อ</button></div>`});
   h+=`<p style="text-align:center;margin:6px 4px">ข้าคือคอร์วิน อีกาเฝ้าร้านแห่งนี้ เจ้าของคนเก่าหายไปในหมอก ทิ้งตึกโรงเตี๊ยมไว้ให้เจ้า ชั้น 1 เป็นโถงอาหาร ชั้น 2 เป็นโรงตีเหล็ก บนดาดฟ้ามีเรือนกระจก ข้าจะสอนทีละขั้น</p>
   <p class="hd">เลือกเจ้าของร้าน</p><div class="gsel"><button data-a="gender" data-k="m" aria-pressed="${S.owner==='m'}">${avatarSVG(Object.assign(ownerLook(),{g:'m',hs:'short'}),60,86)}ชาย</button><button data-a="gender" data-k="f" aria-pressed="${S.owner==='f'}">${avatarSVG(Object.assign(ownerLook(),{g:'f',hs:'long'}),60,86)}หญิง</button></div>
-  <button class="big" data-a="tutStart">เริ่มบทเรียน</button><button class="big alt" data-a="tutSkip">ข้ามบทสอน เล่นเลย</button>`}
+  <button class="big" data-a="tutStart">เริ่มบทเรียน</button><button class="big alt" data-a="tutSkip">ข้ามบทสอน เล่นเลย</button>`+syncHTML(true)}
  else if(M==='day'){const s=S.lastSum;t=s?'รุ่งเช้า หลังคืนที่ '+s.night:'กลางวัน';
   if(s){const by=s.by||{},mx=Math.max(1,...Object.values(by));
    h+=`<div class="stars" aria-label="${s.stars} ดาว">${[0,1,2].map(i=>`<span class="${i<s.stars?'':'off'}">★</span>`).join('')}</div><p style="text-align:center;margin:0;font-size:13px;color:#5e4656">เป้า ${s.goal} · เสิร์ฟ ${s.served} ครั้ง · โกรธ ${s.angry} คน · คอมโบสูงสุด x${s.best}</p>
@@ -1307,7 +1370,8 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
     const fd=MS.sf||'all';if(S.staff.length>3)h+=`<div class="seg fil">${['all',...Object.keys(SKN)].map(k=>`<button data-a="sf" data-k="${k}" aria-pressed="${fd===k}">${k==='all'?'ทั้งหมด':SKN[k]}</button>`).join('')}</div>`;
     S.staff.forEach((m,i)=>{if(fd==='all'||m.duty===fd)h+=staffRow(m,i)});
     if(S.staff.length)h+=`<p class="hint">ค่าจ้างรวม ${S.staff.reduce((a,m)=>a+wageOf(m),0)} ทองต่อคืน · แตะชื่อเพื่อดูทักษะ ตั้งหน้าที่ และเลือกชั้น</p>`}}
-  else{S.cands.forEach((c,i)=>{h+=candRow(c,i,G_)});if(!S.cands.length)h+=`<p class="empty">วันนี้ไม่มีผู้สมัครแล้ว</p>`;
+  else{const cap=staffCap(),nl=S.level+(S.level%2?1:2);if(S.staff.length>=cap)h+=`<div class="note"><b>ทีมเต็ม ${S.staff.length}/${cap} คน</b><br>${cap>=14?'จ้างได้สูงสุดแล้ว':'ร้าน Lv '+nl+' จ้างได้ '+(cap+1)+' คน'} · ถ้าอยากได้คนใหม่ตอนนี้ ให้เลิกจ้างคนเดิมก่อน 1 คน</div>`;else h+=`<p class="hint">ทีมงาน ${S.staff.length}/${cap} คน (ร้านขึ้นทุก 2 เลเวล จ้างเพิ่มได้อีก 1 คน)</p>`;
+   S.cands.forEach((c,i)=>{h+=candRow(c,i,G_)});if(!S.cands.length)h+=`<p class="empty">วันนี้ไม่มีผู้สมัครแล้ว</p>`;
    if(S.phase!=='tutorial')h+=`<button class="big alt" data-a="reroll" ${G_>=10?'':'disabled'}>สุ่มผู้สมัครใหม่ (10 ทอง)</button>`}}
  else if(M==='build'){t='สร้างและอัปเกรดห้อง';const day=S.phase==='day',tab=MS.btab||(hasC()?'new':'up');
   h+=`<div class="tabs"><button data-a="btab" data-k="new" aria-pressed="${tab==='new'}">สร้างชั้นใหม่</button><button data-a="btab" data-k="up" aria-pressed="${tab==='up'}">อัปเกรด (${S.floors.length})</button></div>`;
@@ -1381,6 +1445,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
     <ul class="req">${b.req.map(r=>`<li class="${brReqOk(r)?'ok':''}">${brReqOk(r)?'✓':'○'} ${r.t}</li>`).join('')}<li class="${S.gold>=b.cost?'ok':''}">${S.gold>=b.cost?'✓':'○'} เงินลงทุน ${b.cost.toLocaleString()} ทอง</li></ul>
     <div class="rb">${btn('bropen',b.id,'เปิดสาขา',day&&ok&&S.gold>=b.cost)}</div></div>`}})}
  else if(M==='book'){t='สมุดร้าน';
+  {const st=syncSt();h+=`<button class="big alt" data-a="tosave" style="margin-top:0">${st?'☁ ซิงก์อยู่ · '+syncAgo(st.at):'ซิงก์ข้ามเครื่อง'} และเซฟเกม ↓</button>`}
   h+=`<p class="hd">ลูกค้าประจำ (${S.regulars.length})</p>`;if(!S.regulars.length)h+='<p style="margin:4px;font-size:14px">ลูกค้าที่พอใจมากอาจกลายเป็นลูกค้าประจำ</p>';
   S.regulars.forEach(r=>{const q=S.quests.find(x=>x.rid===r.id);h+=item(avatarSVG(custLook(CLS[r.cls],r.g,r.hair),40,58),esc(r.name)+' · '+CLS[r.cls].n,(q?`ออกเควสต์ "${q.q}"`:'อยู่ในเมือง')+' · ความผูกพัน '+r.loyal)});
   h+=`<p class="hd">ห้องและกิจกรรม (สร้างได้ห้องละ 1 ชั้น สูงสุด ${MAXF} ชั้น)</p>`;Object.values(ROOMS).forEach(r=>{h+=item(dot(r.c),r.n+(S.level<r.lv?' · Lv '+r.lv:''),r.act+(r.adj?' · โบนัส: '+r.adj.map(a=>a[1]).join(' / '):''))});
@@ -1388,7 +1453,7 @@ function renderM(){let h='',t='';const L=S.level,G_=S.gold;$('#mx').hidden=M==='
   h+=`<p class="hd">สมุนไพรใช้ทำอะไร</p>`+item(dot('#6fae4a'),'ทำเมนูราคาดี','สตูว์ (1) · ชาสมุนไพร (1) · พายเห็ด (2)')+item(dot('#6fae4a'),'ชงชาให้พนักงาน','ใช้ 2 กำ ฟื้นแรงเต็ม')+item(dot('#6fae4a'),'ขายส่วนเกิน','ตั้งจำนวนเก็บไว้ที่คลังวัตถุดิบ ส่วนเกินขายอัตโนมัติทุกเช้า');
   h+=`<p class="hd">อาหารและเครื่องดื่ม</p>`;Object.values(FOOD).forEach(r=>{if(r.lv<99)h+=item(dot('#4a2c1c'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='bar'?'บาร์':'เตา'} · ${r.p} ทอง ${needTxt(r.need)}`)});
   h+=`<p class="hd">งานโรงตีเหล็ก (ตีที่ทั่งเองจะได้เล่นมินิเกม)</p>`;Object.values(FORGE).forEach(r=>{h+=item(dot('#3d454e'),r.n,(L<r.lv?'ต้องการ Lv '+r.lv+' · ':'')+`${r.st==='smelter'?'เตาหลอม':'ทั่ง'} · ${r.p} ทอง ${needTxt(r.need)}`)});
-  h+=`<p class="hd">เซฟเกม (เวอร์ชัน ${GAME_VER})</p><p class="hint">เกมเซฟอัตโนมัติในเครื่องนี้ และสำรองไว้ทุกเช้า เวลามีอัปเดตจะมีปุ่มแดงขึ้นด้านบน แตะแล้วโหลดเวอร์ชันใหม่ได้เลย เงิน เลเวล และร้านยังอยู่ครบ <b style="display:inline">ไม่ต้องลบไอคอนบนหน้าจอโฮม (ลบแล้วเซฟจะหาย)</b> · ถ้าจะย้ายเครื่องหรือย้ายจากหน้าเว็บไปแอปบนหน้าจอโฮม ให้คัดลอกรหัสเซฟไปวางที่อีกที่</p>
+  h+=syncHTML();h+=`<p class="hd">เซฟเกม (เวอร์ชัน ${GAME_VER})</p><p class="hint">เกมเซฟอัตโนมัติในเครื่องนี้ และสำรองไว้ทุกเช้า เวลามีอัปเดตจะมีปุ่มแดงขึ้นด้านบน แตะแล้วโหลดเวอร์ชันใหม่ได้เลย เงิน เลเวล และร้านยังอยู่ครบ <b style="display:inline">ไม่ต้องลบไอคอนบนหน้าจอโฮม (ลบแล้วเซฟจะหาย)</b> · ถ้าจะย้ายเครื่องหรือย้ายจากหน้าเว็บไปแอปบนหน้าจอโฮม ให้คัดลอกรหัสเซฟไปวางที่อีกที่</p>
   <textarea id="saveio" rows="3" placeholder="รหัสเซฟจะแสดงตรงนี้ หรือวางรหัสเซฟที่คัดลอกมา" style="width:100%;font:12px monospace;border-radius:10px;border:1px solid #1d142433;padding:8px;background:#fff"></textarea>
   ${otherSaves().map(o=>`<button class="big alt" data-a="restore" data-k="${o.k}">กู้${o.n}: คืนที่ ${o.night} · Lv ${o.level} · ${o.gold.toLocaleString()} ทอง</button>`).join('')}
   <div class="row" style="gap:8px;margin-top:6px"><button class="big alt" data-a="expsave" style="flex:1;margin:0">คัดลอกรหัสเซฟ</button><button class="big alt" data-a="impsave" style="flex:1;margin:0">โหลดเซฟ</button></div>`;
@@ -1441,6 +1506,16 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='outfit'){S.outfit=+k;bgDirty=true}
  else if(a==='restore'){if(armed!=='rs'+k){armed='rs'+k;toast('แตะอีกครั้งเพื่อยืนยันกู้เซฟ',3000);return}restoreSave(k);return}
  else if(a==='upd'){checkUpdate(true);return}
+ else if(a==='tosave'){const e=$('#savesec');if(e)e.scrollIntoView({behavior:'smooth',block:'start'});return}
+ else if(a==='sycreate'){syncCreate();return}
+ else if(a==='syjoinask'){syncPeek(($('#sycode')||{}).value);return}
+ else if(a==='syjoin'){syncJoin(k==='cloud');return}
+ else if(a==='sycancel'){MS.join=null}
+ else if(a==='synow'){const st=syncSt();if(st&&st.err==='gone'){st.err='';syncSet(st)}syncNow('manual');renderM();return}
+ else if(a==='syoff'){if(armed!=='syoff'){armed='syoff';renderM();return}syncSet(null);toast('ปิดซิงก์บนเครื่องนี้แล้ว เซฟยังอยู่ในเครื่องครบ')}
+ else if(a==='syshare'){const st=syncSt();if(!st)return;const url=syncLink(st.id),txt='รหัสซิงก์ โรงเตี๊ยมอีกาแดง: '+fmtCode(st.id);
+  if(navigator.share){navigator.share({title:'ซิงก์เซฟ',text:txt,url}).catch(()=>{});return}
+  try{navigator.clipboard.writeText(url).then(()=>toast('คัดลอกลิงก์ซิงก์แล้ว เปิดลิงก์นี้ในอีกเครื่อง',3000),()=>toast(txt,4000))}catch(x){toast(txt,4000)}return}
  else if(a==='expsave'){const ta=$('#saveio');ta.value=exportCode();ta.select();try{navigator.clipboard&&navigator.clipboard.writeText(ta.value).then(()=>toast('คัดลอกรหัสเซฟแล้ว'),()=>toast('เลือกข้อความแล้ว กดคัดลอกเองได้เลย'))}catch(x){}return}
  else if(a==='impsave'){const v=$('#saveio').value;if(!v.trim()){toast('วางรหัสเซฟในช่องก่อน');return}if(armed!=='imp'){armed='imp';toast('แตะ "โหลดเซฟ" อีกครั้งเพื่อยืนยัน เซฟปัจจุบันจะถูกแทนที่ (มีสำรองไว้)',3500);return}try{importCode(v);noSave=true;location.reload()}catch(x){toast('รหัสเซฟไม่ถูกต้อง');armed=''}return}
  else if(a==='bropen'){const b=BRANCH.find(x=>x.id===k);S.gold-=b.cost;S.br=S.br||{};S.br[k]={lvl:1,last:0};SFX.level();toast('เปิด'+b.n+'แล้ว! ผู้จัดการจะส่งรายได้มาทุกเช้า',3500)}
@@ -1453,23 +1528,27 @@ $('#mb').addEventListener('click',e=>{const b=e.target.closest('button[data-a]')
  else if(a==='wh'){S.gold-=ECON.whCost(S.wh);S.wh++;toast('ขยายโกดังแล้ว');SFX.level()}
  else if(a==='sound'){S.sound=!S.sound}
  else if(a==='music'){S.music=!S.music;setMus()}
- else if(a==='reset'){if(armed!=='reset'){armed='reset';renderM();return}try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+'.old',raw);localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.bak')}catch(x){}S=null;load();save();setMode();setMus();$('#tut').classList.remove('on');M=null;$('#modal').hidden=true;paused=false;resize();openM('welcome');return}
+ else if(a==='reset'){if(armed!=='reset'){armed='reset';renderM();return}try{const raw=localStorage.getItem(KEY);if(raw)localStorage.setItem(KEY+'.old',raw);localStorage.removeItem(KEY);localStorage.removeItem(KEY+'.bak')}catch(x){}const wasSync=!!syncSt();syncSet(null);if(wasSync)setTimeout(()=>toast('ปิดซิงก์บนเครื่องนี้แล้ว เซฟในอีกเครื่องไม่ถูกแตะ',3500),400);S=null;load();save();setMode();setMus();$('#tut').classList.remove('on');M=null;$('#modal').hidden=true;paused=false;resize();openM('welcome');return}
  hud();if(MS.intro){openM('intro',{room:MS.intro});return}renderM();if(MS.top){$('#mb').scrollTop=0;MS.top=false}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){save();syncNow('hide')}else syncNow('show')});
+window.addEventListener('pagehide',()=>{save();syncNow('hide')});
 
 /* =================== LOOP =================== */
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;musicTick();if(!paused){T+=dt;if(MG){MG.t+=dt;MG.flash=Math.max(0,MG.flash-dt);T-=dt*.85}update(dt*(MG?.15:1))}render();requestAnimationFrame(frame)}
 load();setMode();setMus();resize();hud();
 if(S.phase==='tutorial')openM('welcome');else if(S.phase==='day')openM('day');
-if(saveNote)setTimeout(()=>toast(saveNote,4500),600);save();$('#hSub').textContent='สาขาเมืองหลวง · v'+GAME_VER;
+if(saveNote)setTimeout(()=>toast(saveNote,4500),600);save();
+{const st=syncSt();if(st&&st.hash===null){st.hash=stateHash(S);const a=st.adopted;delete st.adopted;syncSet(st);if(a)setTimeout(()=>toast('โหลดเซฟจากอีกเครื่องแล้ว: คืนที่ '+a.night+' · Lv '+a.level,3500),700)}
+ const q=new URLSearchParams(location.search).get('sync');if(q){history.replaceState(null,'',location.pathname);if(!st||st.id!==cleanCode(q)){setTimeout(()=>{if(M!=='welcome')openM('book');syncPeek(q).then(()=>{const e=$('#savesec');if(e)e.scrollIntoView({block:'start'})})},900)}}
+ else setTimeout(()=>syncNow('start'),1500);setInterval(()=>{if(!document.hidden&&S.phase==='day')syncNow('tick')},120000)}$('#hSub').textContent='สาขาเมืองหลวง · v'+GAME_VER;
 /* update checker: compares the live page's GAME_VER with this one; no need to remove the home-screen icon */
 function checkUpdate(manual){if(!/^https?:/.test(location.protocol)){if(manual)toast('ตรวจอัปเดตได้เฉพาะตอนเปิดจากลิงก์เว็บ');return}
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/GAME_VER='([^']+)'/);if(m&&m[1]!==GAME_VER)showUpd(m[1]);else if(manual)toast('เป็นเวอร์ชันล่าสุดแล้ว ('+GAME_VER+')')}).catch(()=>{if(manual)toast('ตรวจอัปเดตไม่ได้ ลองใหม่อีกครั้ง')})}
 function showUpd(v){let b=$('#upd');if(!b){b=document.createElement('button');b.id='upd';document.body.appendChild(b);b.onclick=()=>{save();backup();noSave=true;location.replace(location.pathname+'?u='+Date.now())}}b.textContent='มีเวอร์ชันใหม่ '+v+' · แตะเพื่ออัปเดต (เซฟอยู่ครบ)'}
 setTimeout(checkUpdate,3000);setInterval(checkUpdate,5*60*1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});
 if(document.fonts)document.fonts.load('15px Chonburi').then(()=>{bgDirty=true});
-window.__tf={adj:(f,t)=>adjType(f,t),open(m){openM(m)},cam(f){camT=camY=clamp(fTop(f)+(f==="R"?ROOFH:FH)/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=999},night(){M=null;$("#modal").hidden=true;paused=false;startNight()},bot(d){BOT=d==null?null:{delay:d,t:0,mg:0}},get agents(){return agents},get S(){return S},get P(){return P},get customers(){return customers},get orders(){return orders},get jobs(){return jobs},get MG(){return MG},get W(){return W},get dirt(){return dirt},get camY(){return camY},get viewH(){return viewH},tap,tapScreen,strike,endNight,targets,fTop};
+window.__tf={syncNow:w=>syncNow(w),save:()=>save(),adj:(f,t)=>adjType(f,t),open(m){openM(m)},cam(f){camT=camY=clamp(fTop(f)+(f==="R"?ROOFH:FH)/2-viewH/2,0,Math.max(0,towerH()-viewH));followHold=999},night(){M=null;$("#modal").hidden=true;paused=false;startNight()},bot(d){BOT=d==null?null:{delay:d,t:0,mg:0}},get agents(){return agents},get S(){return S},get P(){return P},get customers(){return customers},get orders(){return orders},get jobs(){return jobs},get MG(){return MG},get W(){return W},get dirt(){return dirt},get camY(){return camY},get viewH(){return viewH},tap,tapScreen,strike,endNight,targets,fTop};
 requestAnimationFrame(frame);
 })();
 </script>
