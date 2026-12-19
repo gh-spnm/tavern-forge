@@ -401,7 +401,7 @@ function buildWorld(){
  bgDirty=true}
 
 /* =================== LOAD / SAVE =================== */
-const SAVE_VER=4,GAME_VER='1.2';
+const SAVE_VER=4,GAME_VER='1.2.1';
 function migrate(){const F=fresh();for(const k in F)if(S[k]===undefined||S[k]===null&&F[k]!==null)S[k]=F[k];
  S.inv=Object.assign({herb:0,ore:0,ingot:0,spice:0,crystal:0,mithril:0},S.inv);S.keep=Object.assign({herb:6,ore:2,ingot:2,spice:0,crystal:0,mithril:0},S.keep);for(const k in LED0())if(!S.led||!S.led[k]){S.led=Object.assign(LED0(),S.led||{})}S.eqG=S.eqG||{};S.br=S.br||{};S.home=S.home||{};S.hist=S.hist||[];
  if(!S.roof||!Array.isArray(S.roof.plots))S.roof=F.roof;while(S.roof.plots.length<6)S.roof.plots.push({st:'dry',t:0});
